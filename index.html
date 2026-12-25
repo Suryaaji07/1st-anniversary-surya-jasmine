@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 1st Anniversary — Surya &amp; Jasmine</title>
+  <link rel="icon" type="image/png" href="web.png" />
+  <link rel="apple-touch-icon" href="web.png"/>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — BIRU TOSCA PASTEL & CHAMPAGNE GOLD
+       ===================================================================== */
+    :root {
+      --bg-1: #EBF8F7;
+      --bg-2: #D6F1EF;
+      --bg-3: #BEE6E3;
+      --accent: #50B5AF;
+      --accent-deep: #2D8984;
+      --ink: #17403E;
+      --ink-muted: #466E6B;
+      --paper: #FFFCF5;
+      --card: #FFFFFF;
+      --gold: #E2BE74;
+      --gold-deep: #C9A154;
+      --gold-soft: #F5E6C4;
+      --border: rgba(80, 181, 175, 0.28);
+      --border-gold: rgba(226, 190, 116, 0.62);
+
+      --shadow-soft: 0 18px 42px -14px rgba(23, 64, 62, 0.14);
+      --shadow-card: 0 14px 32px -12px rgba(23, 64, 62, 0.12);
+      --shadow-btn: 0 10px 24px -6px rgba(45, 137, 132, 0.38);
+
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 48%, var(--bg-3) 100%);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Z-INDEX HIERARCHY:
+       1   = ambient particles (pointer-events: none)
+       2   = main content
+       100 = floating music bar & edit pencil button
+       200 = confetti canvas (pointer-events: none)
+       400 = edit drawer
+       900 = letter modal backdrop (901 = card)
+       1000 = lightbox / caption modal
+       2000 = welcome gate (display: none after dismiss)
+    */
+    #ambientCanvas,
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #ambientCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 200; }
+
+    .page-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .font-serif { font-family: var(--font-serif); }
+
+    /* Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .flame-group, .flame-halo, .envelope-wrapper, .eq-bars span { animation: none !important; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 0.92rem;
+      line-height: 1;
+      border-radius: var(--radius-pill);
+      padding: 13px 24px;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      position: relative;
+      z-index: 5;
+      pointer-events: auto;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:focus-visible {
+      outline: 3px solid rgba(80, 181, 175, 0.55);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -6px rgba(45, 137, 132, 0.48);
+    }
+    .btn-secondary {
+      background: rgba(255, 252, 245, 0.94);
+      color: var(--accent-deep);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #FFFFFF;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      color: var(--ink);
+      border: 1px solid rgba(201, 161, 84, 0.45);
+      box-shadow: 0 10px 22px -8px rgba(201, 161, 84, 0.36);
+    }
+    .btn-sm { padding: 10px 18px; font-size: 0.84rem; }
+    .btn-xs { padding: 6px 12px; font-size: 0.74rem; }
+
+    /* =====================================================================
+       1. WELCOME GATE (z-index: 2000, removed cleanly after click)
+       ===================================================================== */
+    .welcome-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(255, 255, 255, 0.75) 0%, transparent 48%),
+        radial-gradient(circle at 78% 76%, rgba(226, 190, 116, 0.22) 0%, transparent 46%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-3) 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .welcome-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .gate-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 252, 245, 0.96);
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      padding: 38px 26px 32px;
+      box-shadow: 0 26px 56px -18px rgba(23, 64, 62, 0.22);
+    }
+    .gate-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-3));
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .gate-icon svg { pointer-events: none; }
+    .gate-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      margin-bottom: 10px;
+    }
+    .gate-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 5vw, 2.25rem);
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .gate-names {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--accent-deep);
+      margin-bottom: 16px;
+    }
+    .gate-note {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+    }
+    .gate-cta {
+      width: 100%;
+      padding: 15px 22px;
+      font-size: 0.96rem;
+    }
+    .gate-silent {
+      display: inline-block;
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    /* =====================================================================
+       2. TOP NAVIGATION
+       ===================================================================== */
+    .top-nav {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 252, 245, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 5px 7px;
+      box-shadow: 0 10px 24px -12px rgba(23, 64, 62, 0.18);
+      max-width: calc(100vw - 24px);
+    }
+    .top-nav a {
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .top-nav a:hover,
+    .top-nav a.active {
+      background: var(--bg-2);
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       3. HERO SECTION (TANPA COUNTDOWN)
+       ===================================================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 96px 20px 72px;
+    }
+    .hero-card {
+      max-width: 700px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(255, 252, 245, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 46px 28px;
+      box-shadow: var(--shadow-soft);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--bg-1);
+      border: 1px solid var(--border-gold);
+      color: var(--accent-deep);
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 5.6vw, 3.45rem);
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero-names {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.3rem, 3.2vw, 1.8rem);
+      color: var(--accent-deep);
+      margin-bottom: 18px;
+    }
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      color: var(--ink-muted);
+      max-width: 530px;
+      margin: 0 auto 28px;
+      line-height: 1.75;
+    }
+
+    /* Section Headers */
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      background: rgba(255, 252, 245, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 15px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 4.4vw, 2.6rem);
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    /* =====================================================================
+       4. KUE HATI VINTAGE LAMBETH + LILIN ANGKA 1
+       ===================================================================== */
+    .cake-section {
+      padding: 92px 0;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(214,241,239,0.45) 50%, rgba(255,255,255,0.16) 100%);
+    }
+    .cake-stage {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin: 24px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cake-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 20px 26px rgba(23, 64, 62, 0.14));
+      pointer-events: none;
+    }
+    .candle-tap-btn {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36%;
+      height: 52%;
+      background: transparent;
+      border: none;
+      border-radius: 26px;
+      cursor: pointer;
+      z-index: 10;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .candle-tap-btn:focus-visible {
+      outline: 2.5px dashed var(--accent-deep);
+      outline-offset: 4px;
+    }
+    .flame-group {
+      transform-origin: 180px 92px;
+      animation: flameFlicker 0.18s ease-in-out infinite alternate;
+      transition: opacity 0.36s ease, transform 0.36s ease;
+    }
+    .flame-halo {
+      transform-origin: 180px 72px;
+      animation: haloBreath 1.8s ease-in-out infinite alternate;
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+    .cake-stage.extinguished .flame-group,
+    .cake-stage.extinguished .flame-halo {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.2);
+      pointer-events: none;
+    }
+    @keyframes flameFlicker {
+      0% { transform: scale(1, 1) rotate(-2deg); }
+      100% { transform: scale(1.06, 0.94) rotate(2.4deg); }
+    }
+    @keyframes haloBreath {
+      from { transform: scale(0.9); opacity: 0.68; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+    .smoke-layer {
+      position: absolute;
+      top: 9%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 90px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .smoke-wisp {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      filter: blur(4px);
+      pointer-events: none;
+      animation: smokeUp 2.4s ease-out forwards;
+    }
+    @keyframes smokeUp {
+      0% { opacity: 0.84; transform: translate(-50%, 0) scale(0.65); }
+      55% { opacity: 0.44; transform: translate(calc(-50% + var(--sx, 14px)), -44px) scale(1.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--sx2, -16px)), -90px) scale(2.4); }
+    }
+    .cake-caption {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-deep);
+      margin: 4px auto 14px;
+      max-width: 420px;
+    }
+    .wish-card {
+      max-width: 520px;
+      margin: 20px auto 0;
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      display: none;
+    }
+    .wish-card.show {
+      display: block;
+      animation: popRise 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .wish-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .wish-card p {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+    .wish-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* =====================================================================
+       5. AMPLOP 3D KLASIK BERSIH (V6)
+       ===================================================================== */
+    .letter-section {
+      padding: 92px 0;
+      text-align: center;
+    }
+    .envelope-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 44px;
+      gap: 20px;
+    }
+    .envelope-wrapper {
+      position: relative;
+      width: 312px;
+      height: 204px;
+      perspective: 1100px;
+      cursor: pointer;
+      animation: floatGentle 4s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+      pointer-events: auto;
+    }
+    .envelope-wrapper:hover {
+      animation-play-state: paused;
+      transform: translateY(-4px) scale(1.02);
+      transition: transform 0.25s ease;
+    }
+    .envelope-wrapper.opened { animation: none; }
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: #9AD7D3;
+      box-shadow: 0 22px 42px -12px rgba(23, 64, 62, 0.24);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .env-letter-sheet {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      height: 166px;
+      background: var(--paper);
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 18px 16px;
+      text-align: center;
+      z-index: 2;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+      box-shadow: 0 6px 16px rgba(23, 64, 62, 0.12);
+    }
+    .envelope-wrapper.opened .env-letter-sheet {
+      transform: translateY(-96px);
+    }
+    .env-letter-sheet .peek-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin-bottom: 10px;
+    }
+    .env-letter-sheet .peek-line {
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(80, 181, 175, 0.22);
+      width: 80%;
+      margin: 8px auto 0;
+    }
+    .env-letter-sheet .peek-line.short { width: 52%; }
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .env-flap-left {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-top: 102px solid transparent;
+      border-bottom: 102px solid transparent;
+      border-left: 158px solid #F6F2EA;
+      pointer-events: none;
+    }
+    .env-flap-right {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      border-top: 102px solid transparent;
+      border-bottom: 102px solid transparent;
+      border-right: 158px solid #EFEAE0;
+      pointer-events: none;
+    }
+    .env-flap-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 156px solid transparent;
+      border-right: 156px solid transparent;
+      border-bottom: 118px solid var(--paper);
+      pointer-events: none;
+    }
+    .env-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 156px solid transparent;
+      border-right: 156px solid transparent;
+      border-top: 118px solid #EAE3D5;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.05s linear 0.2s;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .envelope-wrapper.opened .env-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+    .wax-seal-btn {
+      position: absolute;
+      top: 102px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-soft);
+      background: radial-gradient(circle at 32% 28%, #F2D7A4 0%, #D9AD6A 58%, #B98752 100%);
+      box-shadow: 0 8px 18px rgba(23, 64, 62, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      pointer-events: auto;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .wax-seal-btn svg { pointer-events: none; }
+    .envelope-wrapper.opened .wax-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.45);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       6. GALERI KENANGAN (FOTO & VIDEO)
+       ===================================================================== */
+    .memories-section {
+      padding: 92px 0 84px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(190,230,227,0.45) 100%);
+    }
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 26px 0 24px;
+    }
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 252, 245, 0.94);
+      border: 1.5px solid var(--border);
+      color: var(--ink-muted);
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-btn .count-pill {
+      font-size: 0.72rem;
+      background: var(--bg-1);
+      color: var(--accent-deep);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-btn);
+    }
+    .filter-btn.active .count-pill {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(80, 181, 175, 0.55);
+      background: rgba(255, 252, 245, 0.78);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 30px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent-deep);
+      background: rgba(255, 252, 245, 0.98);
+    }
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .memory-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 12px 12px 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .memory-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 36px -12px rgba(23, 64, 62, 0.2);
+    }
+    .memory-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-1);
+      margin-bottom: 12px;
+      pointer-events: none;
+    }
+    .memory-media img,
+    .memory-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .media-badge {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: rgba(23, 64, 62, 0.82);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .video-play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(23, 64, 62, 0.14);
+      pointer-events: none;
+    }
+    .play-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 252, 245, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+    .memory-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .memory-caption {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .card-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .card-tool-btn {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+    .card-tool-btn:hover { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .card-tool-btn.danger:hover { background: #C25959; border-color: #C25959; color: #FFFFFF; }
+
+    body.presentation-mode .edit-only { display: none !important; }
+    body.presentation-mode .fab-edit { opacity: 0.25; }
+    body.presentation-mode .fab-edit:hover { opacity: 0.9; }
+
+    /* =====================================================================
+       7. FOOTER
+       ===================================================================== */
+    .footer {
+      text-align: center;
+      padding: 54px 20px 114px;
+    }
+    .footer-text {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    /* =====================================================================
+       8. PEMUTAR MUSIK MELAYANG + UPLOAD AUDIO (z-index: 100)
+       ===================================================================== */
+    .music-widget {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 252, 245, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px 8px 10px;
+      box-shadow: 0 14px 32px -10px rgba(23, 64, 62, 0.22);
+      max-width: calc(100vw - 84px);
+    }
+    .eq-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: #FFFFFF;
+    }
+    .eq-bars.playing span:nth-child(1) { animation: eqAnim 0.72s infinite alternate; }
+    .eq-bars.playing span:nth-child(2) { animation: eqAnim 0.56s 0.16s infinite alternate; }
+    .eq-bars.playing span:nth-child(3) { animation: eqAnim 0.8s 0.28s infinite alternate; }
+    @keyframes eqAnim { from { height: 3px; } to { height: 13px; } }
+
+    .music-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-1);
+      color: var(--accent-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .mini-icon-btn svg { pointer-events: none; }
+    .mini-icon-btn:hover { background: var(--accent); color: #FFFFFF; }
+    .mini-icon-btn:focus-visible {
+      outline: 2.5px solid rgba(80, 181, 175, 0.55);
+      outline-offset: 2px;
+    }
+    .vol-slider {
+      width: 68px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .drawer-audio-box {
+      background: rgba(255, 252, 245, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .drawer-audio-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+    .drawer-audio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fab-edit {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 100;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--accent-deep);
+      box-shadow: 0 12px 26px -8px rgba(23, 64, 62, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .fab-edit svg { pointer-events: none; }
+    .fab-edit:hover { transform: scale(1.06); }
+
+    /* =====================================================================
+       9. MODAL POP-UP SURAT — LUXURY STATIONERY FRAME (SCROLL-SAFE!)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(23, 64, 62, 0.54);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modal-backdrop.lightbox-layer {
+      z-index: 1000;
+    }
+
+    /* Kertas Surat Mewah */
+    .letter-modal-card {
+      position: relative;
+      z-index: 901;
+      width: min(94vw, 680px);
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(244, 249, 248, 0.28) 70%, rgba(201, 161, 84, 0.08) 100%),
+        linear-gradient(160deg, #FFFCF5 0%, #FBF8EF 55%, #F4F9F8 100%);
+      border: 1.5px solid rgba(80, 181, 175, 0.45);
+      box-shadow:
+        0 28px 80px rgba(17, 56, 54, 0.30),
+        0 0 0 6px rgba(255, 252, 245, 0.85),
+        0 0 0 8px rgba(201, 161, 84, 0.32);
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      pointer-events: auto;
+    }
+    .modal-backdrop.open .letter-modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Area Teks Scrollable (z-index: 2, pointer-events: auto) */
+    .letter-scroll-area {
+      position: relative;
+      z-index: 2;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      pointer-events: auto;
+      padding: 48px 46px 42px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(80, 181, 175, 0.55) transparent;
+    }
+    .letter-scroll-area::-webkit-scrollbar { width: 6px; }
+    .letter-scroll-area::-webkit-scrollbar-track { background: transparent; margin: 28px 0; }
+    .letter-scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(80, 181, 175, 0.48);
+      border-radius: 999px;
+    }
+
+    /* Wrapper Bingkai Dekoratif & Ornamen (z-index: 3, WAJIB pointer-events: none) */
+    .letter-frame-ornaments,
+    .letter-frame-ornaments * {
+      pointer-events: none !important;
+    }
+    .letter-frame-ornaments {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .letter-paper-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.032;
+      background-image:
+        radial-gradient(#17403E 0.65px, transparent 0.65px),
+        radial-gradient(#C9A154 0.55px, transparent 0.55px);
+      background-size: 22px 22px;
+      background-position: 0 0, 11px 11px;
+    }
+    .letter-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 190px;
+      height: 190px;
+      opacity: 0.038;
+    }
+    .letter-frame-outer {
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid rgba(201, 161, 84, 0.72);
+      border-radius: 12px;
+    }
+    .letter-frame-inner {
+      position: absolute;
+      inset: 20px;
+      border: 1px solid rgba(80, 181, 175, 0.48);
+      border-radius: 8px;
+    }
+    .letter-corner {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+    }
+    .letter-corner.tl { top: 12px; left: 12px; }
+    .letter-corner.tr { top: 12px; right: 12px; transform: scaleX(-1); }
+    .letter-corner.bl { bottom: 12px; left: 12px; transform: scaleY(-1); }
+    .letter-corner.br { bottom: 12px; right: 12px; transform: scale(-1, -1); }
+
+    .letter-crest {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #FCF9F1;
+      padding: 0 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .letter-crest.top { top: 5px; height: 20px; }
+    .letter-crest.bottom { bottom: 5px; height: 20px; }
+
+    .letter-fade-top,
+    .letter-fade-bottom {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      height: 28px;
+    }
+    .letter-fade-top {
+      top: 21px;
+      background: linear-gradient(180deg, #FCF9F1 0%, rgba(252, 249, 241, 0) 100%);
+    }
+    .letter-fade-bottom {
+      bottom: 21px;
+      background: linear-gradient(0deg, #F6FAF9 0%, rgba(246, 250, 249, 0) 100%);
+    }
+
+    /* Tombol Tutup Surat (z-index: 30, pointer-events: auto, min 42x42px) */
+    .letter-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(201, 161, 84, 0.72);
+      background: #FFFFFF;
+      color: var(--accent-deep);
+      font-size: 1.4rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 30;
+      pointer-events: auto;
+      box-shadow: 0 6px 18px rgba(17, 56, 54, 0.16);
+      transition: transform 0.22s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .letter-close-btn:hover {
+      background: var(--accent-deep);
+      color: #FFFFFF;
+      border-color: var(--accent-deep);
+      transform: rotate(90deg);
+    }
+    .letter-close-btn:focus-visible {
+      outline: 3px solid rgba(80, 181, 175, 0.55);
+      outline-offset: 2px;
+    }
+
+    /* Tipografi Isi Surat */
+    .letter-body-rendered p {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.84;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .letter-body-rendered p.letter-greeting {
+      font-style: italic;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--accent-deep);
+      margin-bottom: 8px;
+    }
+    .letter-header-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 150px;
+      margin: 0 0 20px;
+    }
+    .letter-header-divider::before,
+    .letter-header-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201, 161, 84, 0.58);
+      pointer-events: none;
+    }
+    .letter-header-divider span {
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+    .letter-signoff-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px auto 14px;
+      max-width: 210px;
+    }
+    .letter-signoff-divider::before,
+    .letter-signoff-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201, 161, 84, 0.65), transparent);
+      pointer-events: none;
+    }
+    .letter-body-rendered p.letter-signature {
+      text-align: center;
+      margin-bottom: 6px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .letter-body-rendered p.letter-signature .sig-name {
+      display: inline-block;
+      margin-top: 2px;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.22rem;
+      color: var(--accent-deep);
+    }
+
+    /* Dialog Biasa (Lightbox & Meta Modal) */
+    .modal-dialog {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 26px 24px;
+      box-shadow: 0 26px 56px -16px rgba(23, 64, 62, 0.34);
+      position: relative;
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-dialog {
+      transform: scale(1) translateY(0);
+    }
+    .modal-close-x {
+      position: sticky;
+      float: right;
+      top: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--ink);
+      font-size: 1.2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .modal-close-x:hover { background: var(--accent); color: #FFFFFF; }
+
+    /* Slide-Over Panel Edit (z-index: 400) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 390;
+      background: rgba(23, 64, 62, 0.44);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .edit-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 400;
+      width: 360px;
+      max-width: 92vw;
+      background: #F6FCFB;
+      border-right: 1px solid var(--border);
+      box-shadow: 16px 0 48px rgba(23, 64, 62, 0.22);
+      padding: 22px 20px 30px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .edit-drawer.open { transform: translateX(0); }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #FFFFFF;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    textarea.form-control { min-height: 110px; resize: vertical; }
+    .drawer-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 2500;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      .top-nav a { padding: 6px 11px; font-size: 0.74rem; }
+      .hero-card { padding: 34px 20px; }
+      .envelope-wrapper { width: 288px; height: 192px; }
+      .env-flap-left { border-top-width: 96px; border-bottom-width: 96px; border-left-width: 146px; }
+      .env-flap-right { border-top-width: 96px; border-bottom-width: 96px; border-right-width: 146px; }
+      .env-flap-bottom { border-left-width: 144px; border-right-width: 144px; border-bottom-width: 110px; }
+      .env-flap-top { border-left-width: 144px; border-right-width: 144px; border-top-width: 110px; }
+      .wax-seal-btn { top: 96px; }
+      .music-widget { gap: 6px; padding: 7px 10px 7px 8px; }
+      .mini-icon-btn { width: 28px; height: 28px; }
+      .vol-slider { width: 44px; }
+      .music-label { font-size: 0.74rem; max-width: 82px; }
+      .letter-modal-card { max-height: 88vh; border-radius: 16px; }
+      .letter-frame-outer { inset: 10px; border-radius: 10px; }
+      .letter-frame-inner { inset: 15px; border-radius: 6px; }
+      .letter-corner { width: 28px; height: 28px; }
+      .letter-corner.tl { top: 8px; left: 8px; }
+      .letter-corner.tr { top: 8px; right: 8px; }
+      .letter-corner.bl { bottom: 8px; left: 8px; }
+      .letter-corner.br { bottom: 8px; right: 8px; }
+      .letter-close-btn { top: 10px; right: 10px; width: 42px; height: 42px; }
+      .letter-scroll-area { padding: 42px 26px 36px; }
+      .letter-fade-top { left: 16px; right: 16px; top: 16px; height: 20px; }
+      .letter-fade-bottom { left: 16px; right: 16px; bottom: 16px; height: 20px; }
+    }
+    @media (max-width: 420px) {
+      .vol-slider { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- SUMBER SURAT VERBATIM (ANTI-ERROR, AMAN DARI SYNTAX ERROR) -->
+  <textarea id="letterBodySource" hidden>Untuk Jasmine,
+
+Selamat anniversary yang pertama buat kita, sayangg.
+
+Jujur, aku bukan tipe orang yang paling jago merangkai kata-kata puitis atau selalu kepikiran bikin kejutan yang heboh. Kamu juga pasti sadar, selama ini caraku menunjukkan sayang lebih sering lewat hal-hal praktis dan tindakan nyata. Tapi aku belajar, ada kalanya perasaan itu tetap perlu diucapkan langsung—lewat kata-kata dan hal-hal romantis yang kamu suka—karena buat aku, bikin kamu merasa dihargai dengan cara yang juga berarti buat kamu itu penting banget.
+
+Terima kasih sudah hadir dan menemani langkahku selama setahun ini. Rasanya cepat banget, padahal sudah banyak sekali cerita yang kita lewati bareng. Mulai dari serunya kulineran cari makan enak, cerita-cerita kecil di sela capeknya rutinitas, sampai obrolan panjang tentang ide dan rencana-rencana kita ke depannya. Bareng kamu, hal-hal sederhana pun selalu punya alasan buat bikin aku tersenyum.
+
+Aku tahu, selama satu tahun ini aku belum selalu jadi pasangan yang sempurna. Kadang mungkin kurang peka, atau terlalu larut sama kesibukanku sendiri. Terima kasih karena kamu sudah sabar, mau tetap mengerti, dan selalu mengajakku buat sama-sama belajar dan bertumbuh.
+
+Di anniversary pertama ini, harapanku nggak muluk-muluk. Semoga kita tetap sehat, makin kompak, dan semua mimpi serta masa depan yang sering kita obrolin pelan-pelan bisa kita wujudkan satu per satu. Tetap jadi Jasmine yang hangat, ceria, dan selalu bikin aku bersyukur bisa punya kamu.
+
+Selamat satu tahun buat kita, yaa senggg. Terima kasih sudah memilih tetap di sampingku. Ayo kita buat lebih banyak cerita seru lagi di tahun-tahun berikutnya.
+
+Dengan sayang,
+Surya</textarea>
+
+  <!-- 1. WELCOME GATE -->
+  <div id="welcomeGate" class="welcome-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#2D8984">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+      <div class="gate-eyebrow">Untuk Jasmine, dari Surya</div>
+      <h1 id="gateTitle" class="gate-title">Happy 1st Anniversary</h1>
+      <div id="gateNames" class="gate-names">Surya &amp; Jasmine</div>
+      <p class="gate-note">
+        Nyalakan volume sedikit agar alunan <strong id="gateMusicName">LeeHi-Only</strong> menemani momen ini.
+      </p>
+      <button id="openGiftBtn" type="button" class="btn btn-primary gate-cta">
+        Buka Kejutan Anniversary
+      </button>
+      <button id="enterSilentBtn" type="button" class="gate-silent">
+        Masuk tanpa suara
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. TOP NAVIGATION -->
+  <nav class="top-nav" aria-label="Navigasi utama">
+    <a href="#beranda" class="active">Beranda</a>
+    <a href="#kue">Kue</a>
+    <a href="#surat">Surat</a>
+    <a href="#kenangan">Kenangan</a>
+  </nav>
+
+  <main class="page-shell">
+    <!-- 3. HERO SECTION (TANPA COUNTDOWN) -->
+    <section id="beranda" class="hero">
+      <div class="container">
+        <div class="hero-card reveal visible">
+          <div class="hero-badge">Our 1st Anniversary</div>
+          <h1 id="heroTitleDisplay" class="hero-title">Selamat 1 Tahun Bersama</h1>
+          <div id="heroNamesDisplay" class="hero-names">Surya &amp; Jasmine</div>
+          <p id="heroSubtitleDisplay" class="hero-subtitle">
+            Terima kasih sudah hadir, menemani, dan mengisi satu tahun ini dengan banyak tawa, cerita hangat, dan hal-hal sederhana yang selalu bikin aku bersyukur.
+          </p>
+          <a href="#kue" class="btn btn-primary">Tiup Lilin Kue Anniversary ↓</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KUE HATI VINTAGE LAMBETH + LILIN ANGKA 1 -->
+    <section id="kue" class="cake-section">
+      <div class="container reveal">
+        <div class="section-eyebrow">Momen Permohonan</div>
+        <h2 class="section-title">Tiup Lilin Bersama</h2>
+        <p class="section-subtitle">
+          Tutup mata sejenak, simpan satu harapan indah untuk kita berdua, lalu klik api lilinnya untuk meniup.
+        </p>
+
+        <div id="cakeStage" class="cake-stage">
+          <div id="smokeLayer" class="smoke-layer" aria-hidden="true"></div>
+          <button
+            id="candleTapBtn"
+            type="button"
+            class="candle-tap-btn"
+            aria-label="Tiup lilin angka satu"
+            title="Klik api lilin untuk meniupnya"
+          ></button>
+
+          <svg class="cake-svg" viewBox="0 0 360 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kue hati vintage Lambeth dengan lilin berbentuk angka 1">
+            <defs>
+              <radialGradient id="topIvoryGrad" cx="46%" cy="38%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="72%" stop-color="#FFFCF5" />
+                <stop offset="100%" stop-color="#EBF8F7" />
+              </radialGradient>
+              <linearGradient id="sideIvoryGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#D6F1EF" />
+                <stop offset="22%" stop-color="#FFFCF5" />
+                <stop offset="50%" stop-color="#FFFFFF" />
+                <stop offset="78%" stop-color="#FFFCF5" />
+                <stop offset="100%" stop-color="#CEEBE8" />
+              </linearGradient>
+              <linearGradient id="standPorcelain" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="62%" stop-color="#EBF8F7" />
+                <stop offset="100%" stop-color="#BEE6E3" />
+              </linearGradient>
+              <linearGradient id="candleWaxGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F5E6C4" />
+                <stop offset="52%" stop-color="#E2BE74" />
+                <stop offset="100%" stop-color="#50B5AF" />
+              </linearGradient>
+              <radialGradient id="flameHaloGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(255, 232, 152, 0.85)" />
+                <stop offset="50%" stop-color="rgba(226, 190, 116, 0.34)" />
+                <stop offset="100%" stop-color="rgba(226, 190, 116, 0)" />
+              </radialGradient>
+              <linearGradient id="flameOuterGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#FFFBE0" />
+                <stop offset="44%" stop-color="#FFD464" />
+                <stop offset="86%" stop-color="#FF9E44" />
+                <stop offset="100%" stop-color="#EE6E3A" />
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="180" cy="326" rx="122" ry="13" fill="rgba(23, 64, 62, 0.14)" />
+            <path d="M126 318 Q180 330 234 318 L208 292 L152 292 Z" fill="url(#standPorcelain)" stroke="#E2BE74" stroke-width="1.2" />
+            <rect x="165" y="266" width="30" height="30" rx="7" fill="url(#standPorcelain)" />
+            <ellipse cx="180" cy="268" rx="136" ry="26" fill="url(#standPorcelain)" stroke="#E2BE74" stroke-width="1.8" />
+            <ellipse cx="180" cy="262" rx="127" ry="21" fill="#FFFFFF" />
+
+            <!-- Badan Kue Hati Polos Tanpa Teks/Angka -->
+            <path d="M74 188 L74 228 C74 248, 128 274, 180 280 C232 274, 286 248, 286 228 L286 188 Z"
+                  fill="url(#sideIvoryGrad)" stroke="#D6F1EF" stroke-width="1.2" />
+
+            <!-- Piping Ruffle Vintage Lambeth -->
+            <path d="M78 202 Q103 236 129 208 Q154 242 180 214 Q206 242 231 208 Q257 236 282 202"
+                  fill="none" stroke="#9AD7D3" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M80 213 Q103 246 129 218 Q154 252 180 224 Q206 252 231 218 Q257 246 280 213"
+                  fill="none" stroke="#50B5AF" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M72 232 C79 244 95 245 102 237 C110 250 128 253 136 245 C144 260 165 266 180 268 C195 266 216 260 224 245 C232 253 250 250 258 237 C265 245 281 244 288 232"
+                  fill="none" stroke="#FFFCF5" stroke-width="10" stroke-linecap="round" />
+
+            <!-- Permukaan Atas Kue Hati (Polos) -->
+            <path d="M180 234 C128 216, 72 190, 72 154 C72 124, 102 106, 134 110 C154 112, 170 122, 180 136 C190 122, 206 112, 226 110 C258 106, 288 124, 288 154 C288 190, 232 216, 180 234 Z"
+                  fill="url(#topIvoryGrad)" stroke="#BEE6E3" stroke-width="1.8" />
+            <path d="M180 230 C131 213, 76 188, 76 154 C76 127, 104 110, 134 114 C153 116, 169 125, 180 139 C191 125, 207 116, 226 114 C256 110, 284 127, 284 154 C284 188, 229 213, 180 230 Z"
+                  fill="none" stroke="#9AD7D3" stroke-width="5.5" stroke-dasharray="1 10" stroke-linecap="round" />
+
+            <!-- Mutiara Kecil -->
+            <circle cx="103" cy="212" r="3.4" fill="#E2BE74" />
+            <circle cx="129" cy="218" r="3.2" fill="#FFFCF5" stroke="#9AD7D3" stroke-width="1" />
+            <circle cx="154" cy="224" r="3.4" fill="#E2BE74" />
+            <circle cx="180" cy="227" r="4" fill="#FFFCF5" stroke="#50B5AF" stroke-width="1.1" />
+            <circle cx="206" cy="224" r="3.4" fill="#E2BE74" />
+            <circle cx="231" cy="218" r="3.2" fill="#FFFCF5" stroke="#9AD7D3" stroke-width="1" />
+            <circle cx="257" cy="212" r="3.4" fill="#E2BE74" />
+
+            <!-- Dudukan Krim Lilin -->
+            <ellipse cx="180" cy="176" rx="22" ry="8.5" fill="#D6F1EF" />
+            <circle cx="167" cy="172" r="6" fill="#FFFCF5" stroke="#BEE6E3" stroke-width="0.9" />
+            <circle cx="180" cy="169" r="7" fill="#FFFFFF" stroke="#BEE6E3" stroke-width="0.9" />
+            <circle cx="193" cy="172" r="6" fill="#FFFCF5" stroke="#BEE6E3" stroke-width="0.9" />
+
+            <!-- Api Lilin -->
+            <circle class="flame-halo" cx="180" cy="72" r="46" fill="url(#flameHaloGrad)" />
+            <g class="flame-group">
+              <path d="M180 48 C190 64, 193 78, 180 90 C167 78, 170 64, 180 48 Z" fill="url(#flameOuterGrad)" />
+              <path d="M180 62 C185 71, 186 80, 180 86 C174 80, 175 71, 180 62 Z" fill="#FFFDF6" />
+            </g>
+
+            <!-- Sumbu & Lilin Angka 1 -->
+            <path d="M180 89 Q182 96 180 103" stroke="#17403E" stroke-width="3" stroke-linecap="round" fill="none" />
+            <g>
+              <path d="M166 117 L176 108 C180 104, 186 106, 186 112 L186 158 L196 158 C200 158, 200 169, 196 169 L166 169 C162 169, 162 158, 166 158 L175 158 L175 123 L170 127 C166 130, 162 121, 166 117 Z"
+                    fill="url(#candleWaxGrad)" stroke="#E2BE74" stroke-width="1.6" />
+              <path d="M178 116 L183 112 M177 130 L184 125 M177 144 L184 139 M172 162 L189 162"
+                    stroke="rgba(255, 253, 248, 0.85)" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+
+        <p id="cakeCaption" class="cake-caption">Klik api lilin untuk meniupnya</p>
+        <div id="blowBtnWrap">
+          <button id="blowBtn" type="button" class="btn btn-secondary btn-sm">Tiup Lilin</button>
+        </div>
+
+        <div id="wishCard" class="wish-card" aria-live="polite">
+          <h3>Selamat 1st Anniversary, Sayang</h3>
+          <p id="wishTextDisplay">
+            Semoga semua harapan baik yang baru saja kamu simpan di hati pelan-pelan terwujud bersama. Terima kasih sudah jadi bagian paling hangat di hari-hariku.
+          </p>
+          <div class="wish-actions">
+            <a href="#surat" class="btn btn-gold">Lanjut Buka Surat ↓</a>
+            <button id="relightBtn" type="button" class="btn btn-secondary btn-sm">Nyalakan Lagi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AMPLOP 3D KLASIK BERSIH (V6) -->
+    <section id="surat" class="letter-section">
+      <div class="container reveal">
+        <div class="section-eyebrow">Pesan Dari Hati</div>
+        <h2 class="section-title">Sepucuk Surat Untukmu</h2>
+        <p class="section-subtitle">
+          Sentuh amplop di bawah ini untuk membuka dan membaca surat ucapan dariku.
+        </p>
+
+        <div class="envelope-area">
+          <div id="envelopeWrapper" class="envelope-wrapper" role="button" tabindex="0" aria-label="Buka amplop surat">
+            <div class="env-back"></div>
+            <div class="env-letter-sheet" aria-hidden="true">
+              <div class="peek-title">Untuk Jasmine,</div>
+              <div class="peek-line"></div>
+              <div class="peek-line"></div>
+              <div class="peek-line short"></div>
+            </div>
+            <div class="env-pocket">
+              <div class="env-flap-left"></div>
+              <div class="env-flap-right"></div>
+              <div class="env-flap-bottom"></div>
+            </div>
+            <div class="env-flap-top"></div>
+            <button id="waxSealBtn" type="button" class="wax-seal-btn" aria-label="Buka segel hati">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFCF5" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </button>
+          </div>
+          <button id="openLetterBtn" type="button" class="btn btn-primary btn-sm">Buka Surat Ucapan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GALERI KENANGAN (FOTO & VIDEO) -->
+    <section id="kenangan" class="memories-section">
+      <div class="container reveal">
+        <div style="text-align:center;">
+          <div class="section-eyebrow">Jejak Perjalanan</div>
+          <h2 class="section-title">Galeri Kenangan Kita</h2>
+          <p class="section-subtitle">
+            Kumpulan momen hangat selama satu tahun bersama. Klik kartu untuk melihat lebih besar, atau tambahkan foto/video favoritmu.
+          </p>
+        </div>
+
+        <div class="filter-tabs" role="tablist" aria-label="Filter kenangan">
+          <button type="button" class="filter-btn active" data-filter="all">
+            Semua <span id="countAll" class="count-pill">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="photo">
+            Foto <span id="countPhoto" class="count-pill">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="video">
+            Video <span id="countVideo" class="count-pill">0</span>
+          </button>
+        </div>
+
+        <div id="dropzone" class="dropzone edit-only" role="button" tabindex="0" aria-label="Unggah foto atau video">
+          <div class="dropzone-title">+ Tambah Foto atau Video Kenangan</div>
+          <div class="dropzone-sub">Klik di sini atau tarik &amp; lepas file dari perangkatmu</div>
+          <input id="dropzoneInput" type="file" accept="image/*,video/*" multiple style="display:none;" />
+        </div>
+
+        <div id="memoriesGrid" class="memories-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. FOOTER -->
+  <footer class="footer">
+    <p id="footerText" class="footer-text">Dibuat dengan penuh sayang oleh Surya untuk Jasmine • Happy 1st Anniversary</p>
+    <a href="#beranda" class="btn btn-secondary btn-sm">Kembali ke Atas ↑</a>
+  </footer>
+
+  <!-- TOMBOL EDIT MELAYANG (KIRI BAWAH) -->
+  <button id="fabEditBtn" type="button" class="fab-edit" aria-label="Buka panel edit" title="Edit &amp; Personalisasi">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h9"></path>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+    </svg>
+  </button>
+
+  <!-- PEMUTAR MUSIK + UPLOAD AUDIO (KANAN BAWAH) -->
+  <div id="musicWidget" class="music-widget" aria-label="Pemutar musik LeeHi-Only">
+    <div class="eq-badge" aria-hidden="true">
+      <div id="eqBars" class="eq-bars"><span></span><span></span><span></span></div>
+    </div>
+    <span id="musicLabel" class="music-label" title="LeeHi-Only">LeeHi-Only</span>
+    <button id="playPauseBtn" type="button" class="mini-icon-btn" aria-label="Putar atau jeda musik">
+      <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+    </button>
+    <button id="muteBtn" type="button" class="mini-icon-btn" aria-label="Bisukan atau nyalakan suara">
+      <svg id="volOnIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+      <svg id="volOffIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </button>
+    <input id="volumeSlider" class="vol-slider" type="range" min="0" max="100" value="75" aria-label="Volume musik" />
+    <span class="music-divider edit-only" aria-hidden="true"></span>
+    <button id="uploadAudioBtn" type="button" class="mini-icon-btn edit-only" aria-label="Upload audio dari perangkat" title="Upload lagu dari perangkat">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+    </button>
+    <button id="resetAudioBtn" type="button" class="mini-icon-btn edit-only" aria-label="Kembali ke musik utama" title="Kembali ke musik utama" style="display:none;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+    </button>
+    <input id="audioUploadInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.opus,.webm" style="display:none;" />
+  </div>
+
+  <!-- MODAL: POP-UP SURAT LUXURY STATIONERY FRAME (100% SCROLL-SAFE & CLICKABLE) -->
+  <div id="letterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Surat ucapan anniversary">
+    <div class="letter-modal-card">
+      <!-- Layer Dekoratif Bingkai & Ornamen (SEMUA pointer-events: none) -->
+      <div class="letter-frame-ornaments" aria-hidden="true">
+        <div class="letter-paper-grain"></div>
+        <svg class="letter-watermark" viewBox="0 0 120 120" fill="#50B5AF">
+          <path d="M60 104C29 82 12 63 12 42c0-14 11-25 25-25 9 0 17 5 23 13 6-8 14-13 23-13 14 0 25 11 25 25 0 21-17 40-48 62z"/>
+        </svg>
+        <div class="letter-frame-outer"></div>
+        <div class="letter-frame-inner"></div>
+
+        <!-- 4 Ornamen Sudut Botani -->
+        <svg class="letter-corner tl" viewBox="0 0 48 48" fill="none">
+          <path d="M6 42 V16 C6 10 10 6 16 6 H42" stroke="#C9A154" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 36 V20 C12 15 15 12 20 12 H36" stroke="#50B5AF" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <path d="M14 14 C18 10 22 10 24 14 C20 17 17 17 14 14 Z" fill="#50B5AF" opacity="0.72"/>
+          <path d="M14 14 C10 18 10 22 14 24 C17 20 17 17 14 14 Z" fill="#C9A154" opacity="0.85"/>
+          <circle cx="9.5" cy="9.5" r="2.2" fill="#C9A154"/>
+        </svg>
+        <svg class="letter-corner tr" viewBox="0 0 48 48" fill="none">
+          <path d="M6 42 V16 C6 10 10 6 16 6 H42" stroke="#C9A154" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 36 V20 C12 15 15 12 20 12 H36" stroke="#50B5AF" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <path d="M14 14 C18 10 22 10 24 14 C20 17 17 17 14 14 Z" fill="#50B5AF" opacity="0.72"/>
+          <path d="M14 14 C10 18 10 22 14 24 C17 20 17 17 14 14 Z" fill="#C9A154" opacity="0.85"/>
+          <circle cx="9.5" cy="9.5" r="2.2" fill="#C9A154"/>
+        </svg>
+        <svg class="letter-corner bl" viewBox="0 0 48 48" fill="none">
+          <path d="M6 42 V16 C6 10 10 6 16 6 H42" stroke="#C9A154" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 36 V20 C12 15 15 12 20 12 H36" stroke="#50B5AF" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <path d="M14 14 C18 10 22 10 24 14 C20 17 17 17 14 14 Z" fill="#50B5AF" opacity="0.72"/>
+          <path d="M14 14 C10 18 10 22 14 24 C17 20 17 17 14 14 Z" fill="#C9A154" opacity="0.85"/>
+          <circle cx="9.5" cy="9.5" r="2.2" fill="#C9A154"/>
+        </svg>
+        <svg class="letter-corner br" viewBox="0 0 48 48" fill="none">
+          <path d="M6 42 V16 C6 10 10 6 16 6 H42" stroke="#C9A154" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 36 V20 C12 15 15 12 20 12 H36" stroke="#50B5AF" stroke-width="1" stroke-linecap="round" opacity="0.8"/>
+          <path d="M14 14 C18 10 22 10 24 14 C20 17 17 17 14 14 Z" fill="#50B5AF" opacity="0.72"/>
+          <path d="M14 14 C10 18 10 22 14 24 C17 20 17 17 14 14 Z" fill="#C9A154" opacity="0.85"/>
+          <circle cx="9.5" cy="9.5" r="2.2" fill="#C9A154"/>
+        </svg>
+
+        <!-- Crest Tengah Atas & Bawah -->
+        <div class="letter-crest top">
+          <svg width="76" height="18" viewBox="0 0 76 18" fill="none">
+            <path d="M4 9 H26 M50 9 H72" stroke="#C9A154" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M26 9 C22 5 18 5 16 9 C18 13 22 13 26 9 Z" fill="#E2BE74" opacity="0.85"/>
+            <path d="M50 9 C54 5 58 5 60 9 C58 13 54 13 50 9 Z" fill="#E2BE74" opacity="0.85"/>
+            <path d="M38 15 C34 11.6 31.5 9.4 31.5 7 C31.5 5 33 3.6 34.9 3.6 C36.2 3.6 37.3 4.3 38 5.4 C38.7 4.3 39.8 3.6 41.1 3.6 C43 3.6 44.5 5 44.5 7 C44.5 9.4 42 11.6 38 15 Z" fill="#50B5AF"/>
+          </svg>
+        </div>
+        <div class="letter-crest bottom">
+          <svg width="68" height="16" viewBox="0 0 68 16" fill="none">
+            <path d="M4 8 H24 M44 8 H64" stroke="#C9A154" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="28" cy="8" r="2" fill="#50B5AF" opacity="0.75"/>
+            <circle cx="40" cy="8" r="2" fill="#50B5AF" opacity="0.75"/>
+            <path d="M34 3 L38 8 L34 13 L30 8 Z" stroke="#C9A154" stroke-width="1.2" fill="#F5E6C4"/>
+          </svg>
+        </div>
+
+        <div class="letter-fade-top"></div>
+        <div class="letter-fade-bottom"></div>
+      </div>
+
+      <!-- Tombol Tutup (z-index: 30, pointer-events: auto) -->
+      <button id="closeLetterBtn" type="button" class="letter-close-btn" aria-label="Tutup surat">&times;</button>
+
+      <!-- Area Teks Scrollable -->
+      <div class="letter-scroll-area">
+        <div id="letterBodyRendered" class="letter-body-rendered"></div>
+        <div style="text-align:center;margin-top:22px;">
+          <button id="closeLetterBottomBtn" type="button" class="btn btn-primary btn-sm">Tutup Surat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIGHTBOX -->
+  <div id="lightboxModal" class="modal-backdrop lightbox-layer" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="modal-dialog" style="max-width:680px;padding:20px;">
+      <button id="closeLightboxBtn" type="button" class="modal-close-x" aria-label="Tutup">&times;</button>
+      <div id="lightboxMediaWrap" style="clear:both;margin:10px 0 14px;border-radius:12px;overflow:hidden;background:var(--ink);display:flex;align-items:center;justify-content:center;min-height:220px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+        <span id="lightboxTag" style="font-size:0.75rem;font-weight:700;color:var(--accent-deep);text-transform:uppercase;"></span>
+        <div style="display:flex;gap:6px;">
+          <button id="lightboxPrevBtn" type="button" class="btn btn-secondary btn-xs">← Sebelumnya</button>
+          <button id="lightboxNextBtn" type="button" class="btn btn-secondary btn-xs">Berikutnya →</button>
+        </div>
+      </div>
+      <h3 id="lightboxTitle" class="font-serif" style="font-size:1.3rem;margin-bottom:6px;"></h3>
+      <p id="lightboxCaption" style="font-size:0.9rem;color:var(--ink-muted);margin-bottom:14px;"></p>
+      <div class="edit-only" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button id="lightboxReplaceBtn" type="button" class="btn btn-secondary btn-xs">Ganti Media</button>
+        <input id="lightboxReplaceInput" type="file" accept="image/*,video/*" style="display:none;" />
+        <button id="lightboxEditMetaBtn" type="button" class="btn btn-gold btn-xs">Edit Caption</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT CAPTION -->
+  <div id="metaModal" class="modal-backdrop lightbox-layer" role="dialog" aria-modal="true" aria-labelledby="metaModalTitle">
+    <div class="modal-dialog" style="max-width:440px;">
+      <button id="closeMetaModalBtn" type="button" class="modal-close-x" aria-label="Tutup">&times;</button>
+      <h3 id="metaModalTitle" class="font-serif" style="font-size:1.3rem;margin-bottom:14px;clear:both;">Edit Caption</h3>
+      <div class="form-group">
+        <label for="metaTitleInput">Judul Momen</label>
+        <input id="metaTitleInput" type="text" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label for="metaCaptionInput">Caption</label>
+        <textarea id="metaCaptionInput" class="form-control" style="min-height:84px;"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancelMetaBtn" type="button" class="btn btn-secondary btn-sm">Batal</button>
+        <button id="saveMetaBtn" type="button" class="btn btn-primary btn-sm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL EDIT & MODE PRESENTASI -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="editDrawer" class="edit-drawer" aria-label="Panel edit">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h2 class="font-serif" style="font-size:1.3rem;">Edit &amp; Personalisasi</h2>
+      <button id="closeDrawerBtn" type="button" class="mini-icon-btn" aria-label="Tutup panel">&times;</button>
+    </div>
+
+    <div class="form-group">
+      <label for="editPairNamesInput">Nama Pasangan</label>
+      <input id="editPairNamesInput" type="text" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label for="editHeroTitleInput">Judul Hero</label>
+      <input id="editHeroTitleInput" type="text" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label for="editHeroSubtitleInput">Kalimat Pembuka Hero</label>
+      <textarea id="editHeroSubtitleInput" class="form-control" style="min-height:80px;"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="editWishTextInput">Pesan Harapan (Setelah Lilin Ditiup)</label>
+      <textarea id="editWishTextInput" class="form-control" style="min-height:76px;"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="editLetterBodyInput">Isi Surat</label>
+      <textarea id="editLetterBodyInput" class="form-control" style="min-height:170px;"></textarea>
+    </div>
+
+    <div class="drawer-divider"></div>
+
+    <div class="form-group">
+      <label>Musik Latar</label>
+      <div class="drawer-audio-box">
+        <div id="drawerAudioStatus" class="drawer-audio-name">LeeHi-Only (folder media)</div>
+        <div class="drawer-audio-actions">
+          <button id="drawerUploadAudioBtn" type="button" class="btn btn-secondary btn-xs">Upload Audio</button>
+          <button id="drawerResetAudioBtn" type="button" class="btn btn-secondary btn-xs" style="display:none;">Kembali ke Default</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-divider"></div>
+
+    <div class="form-group">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input id="presModeCheckbox" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);" />
+        <span>Mode Presentasi (Sembunyikan tombol edit/hapus/tambah)</span>
+      </label>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+      <button id="saveDrawerBtn" type="button" class="btn btn-primary" style="width:100%;">Simpan Perubahan</button>
+      <button id="resetDefaultBtn" type="button" class="btn btn-secondary btn-sm" style="width:100%;">Reset ke Default</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         KONFIGURASI FOLDER MEDIA
+         Struktur folder saat di-upload ke GitHub / hosting:
+         ├── index.html
+         └── media/
+             ├── leehi-only.mp3
+             ├── foto-1.jpg
+             ├── foto-2.jpg
+             ├── foto-3.jpg
+             ├── foto-4.jpg
+             ├── foto-5.jpg
+             └── video-1.mp4
+         ===================================================================== */
+      const MEDIA_CONFIG = {
+        modePresentasi: false,
+        musik: {
+          file: './media/leehi-only.mp3',
+          judul: 'LeeHi-Only'
+        },
+        galeri: [
+          {
+            id: 'm1',
+            type: 'photo',
+            src: './media/foto-1.jpg',
+            title: 'Hunting Kacamata',
+            caption: 'Momen dimana kamuu nemenin akuu buat nyari kacamata di pasar senin.',
+            svgKind: 'Hunting'
+          },
+          {
+            id: 'm2',
+            type: 'photo',
+            src: './media/foto-2.jpg',
+            title: 'Purwakarta Date',
+            caption: 'Salah satu momen yang kita bikin bareng waktu jalan" ke purwakarta dengan perjalanan yang lumayan jauh tapi selama ada kamu perjalanan yang jauh buat akuu gaa masalah selagi ada kamu di samping akuu.',
+            svgKind: 'Date'
+          },
+          {
+            id: 'm3',
+            type: 'photo',
+            src: './media/foto-3.jpg',
+            title: 'Coffee in Purwakarta',
+            caption: 'Kopi di Purwakarta memang enak, tapi tawa dan obrolan bareng kamu yang bikin suasananya makin hangat.',
+            svgKind: 'coffee time'
+          },
+          {
+            id: 'm4',
+            type: 'photo',
+            src: './media/foto-4.jpg',
+            title: 'After Arum Jeram in Dufan',
+            caption: 'Momen yang kamu suruh akuu buat ngeluarin hp untuk take foto untuk kenang"an after basah"an dari wahana Arum Jeram.',
+            svgKind: 'activity'
+          },
+          {
+            id: 'v1',
+            type: 'video',
+            src: './media/video-1.mp4',
+            title: 'Activity in Dufan',
+            caption: 'Salah satu momen yang akuu sukaa dari banyaknya momen yang pernah kita buat bareng.',
+            svgKind: 'video'
+          },
+          {
+            id: 'm5',
+            type: 'photo',
+            src: './media/foto-5.jpg',
+            title: 'Dufan Date',
+            caption: 'Dunia Fantasi memang penuh wahana seru, tapi favoritku tetap satu yaitu berdua dengan mu, btw ini foto di ambil pas kita jalan mundur sebelum loket dufan.',
+            svgKind: 'activity'
+          },
+          {
+            id: 'm6',
+            type: 'photo',
+            src: './media/foto-6.jpeg',
+            title: 'Membuat Pizza',
+            caption: 'Momen kamu buat pizza bareng irgii, salah satuu momen yang mungkin gaa bakal di lupain sama si irgi sampe dia dewasa, dan akuu sebagai om makasih karena kamu mau membuat momen tersebut bareng keponakan aku.',
+            svgKind: 'activity'
+          },
+          {
+            id: 'm7',
+            type: 'photo',
+            src: './media/foto-7.jpeg',
+            title: 'Kamuu dengan Matcha Ube muu',
+            caption: 'Salah satu minuman favorit kamu selain teazzi yaa benar matcha, matcha dengan less sugar.',
+            svgKind: 'activity'
+          },
+          {
+            id: 'm8',
+            type: 'photo',
+            src: './media/foto-8.jpeg',
+            title: 'Selfie Pertama Kita',
+            caption: 'Momen dimana selfie pertama kita yang masih sedikit kaku dengan gaya pose masing" wkwkwkkw.',
+            svgKind: 'activity'
+          },
+        ]
+      };
+
+      function init() {
+        const STATE_KEY = 'anniversary_tosca_surya_jasmine_v8';
+        const IDB_NAME = 'anniversary_tosca_media_v8';
+        const IDB_STORE = 'blobs';
+        const CUSTOM_AUDIO_BLOB_KEY = 'custom_bg_audio_v1';
+        const CURRENT_CONFIG_SIG = JSON.stringify(MEDIA_CONFIG);
+        const memoryKV = new Map();
+        const memoryBlobs = new Map();
+
+        const SafeStorage = {
+          getItem(k) {
+            try { return window.localStorage.getItem(k); }
+            catch (e) { return memoryKV.has(k) ? memoryKV.get(k) : null; }
+          },
+          setItem(k, v) {
+            memoryKV.set(k, v);
+            try { window.localStorage.setItem(k, v); } catch (e) {}
+          },
+          removeItem(k) {
+            memoryKV.delete(k);
+            try { window.localStorage.removeItem(k); } catch (e) {}
+          }
+        };
+
+        function openIDB() {
+          return new Promise((resolve) => {
+            try {
+              if (!window.indexedDB) { resolve(null); return; }
+              const req = window.indexedDB.open(IDB_NAME, 1);
+              req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+                  req.result.createObjectStore(IDB_STORE);
+                }
+              };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+        }
+
+        async function saveBlob(k, blob) {
+          memoryBlobs.set(k, blob);
+          const db = await openIDB();
+          if (!db) return;
+          try { db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put(blob, k); } catch (e) {}
+        }
+        async function loadBlob(k) {
+          if (memoryBlobs.has(k)) return memoryBlobs.get(k);
+          const db = await openIDB();
+          if (!db) return null;
+          return new Promise((resolve) => {
+            try {
+              const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(k);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+        }
+        async function deleteBlob(k) {
+          memoryBlobs.delete(k);
+          const db = await openIDB();
+          if (!db) return;
+          try { db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).delete(k); } catch (e) {}
+        }
+        async function clearAllBlobs() {
+          memoryBlobs.clear();
+          const db = await openIDB();
+          if (!db) return;
+          try { db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).clear(); } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        const letterSourceEl = document.getElementById('letterBodySource');
+        const defaultLetterSource = letterSourceEl ? letterSourceEl.value : '';
+
+        function defaultMemories() {
+          const list = Array.isArray(MEDIA_CONFIG.galeri) ? MEDIA_CONFIG.galeri : [];
+          return list.map((m) => ({
+            id: String(m.id),
+            type: m.type === 'video' ? 'video' : 'photo',
+            title: String(m.title || 'Kenangan'),
+            caption: String(m.caption || ''),
+            svgKind: m.svgKind || (m.type === 'video' ? 'film' : 'heart'),
+            src: m.src ? String(m.src).trim() : null,
+            blobKey: null,
+            dataUrl: null,
+            objectUrl: null,
+            _loadFailed: false
+          }));
+        }
+
+        function createDefaultState() {
+          return {
+            pairNames: 'Surya & Jasmine',
+            heroTitle: 'Selamat 1 Tahun Bersama',
+            heroSubtitle: 'Terima kasih sudah hadir, menemani, dan mengisi satu tahun ini dengan banyak tawa, cerita hangat, dan hal-hal sederhana yang selalu bikin aku bersyukur.',
+            wishText: 'Semoga semua harapan baik yang baru saja kamu simpan di hati pelan-pelan terwujud bersama. Terima kasih sudah jadi bagian paling hangat di hari-hariku.',
+            letterBody: defaultLetterSource,
+            presentationMode: !!MEDIA_CONFIG.modePresentasi,
+            customAudioName: null,
+            customAudioKey: null,
+            memories: defaultMemories()
+          };
+        }
+
+        const appState = createDefaultState();
+        let activeFilter = 'all';
+        let currentLightboxId = null;
+        let editingMetaId = null;
+        let activeObjectUrls = [];
+
+        let getTrackNameFn = () => {
+          const cfg = MEDIA_CONFIG.musik || {};
+          if (appState.customAudioName) return appState.customAudioName;
+          return String(cfg.judul || 'LeeHi-Only').trim();
+        };
+
+        function registerUrl(u) {
+          if (u && u.startsWith('blob:')) activeObjectUrls.push(u);
+          return u;
+        }
+        function revokeUrl(u) {
+          if (!u || !u.startsWith('blob:')) return;
+          try { URL.revokeObjectURL(u); } catch (e) {}
+          activeObjectUrls = activeObjectUrls.filter((x) => x !== u);
+        }
+
+        function persistState() {
+          SafeStorage.setItem(STATE_KEY, JSON.stringify({
+            configSig: CURRENT_CONFIG_SIG,
+            pairNames: appState.pairNames,
+            heroTitle: appState.heroTitle,
+            heroSubtitle: appState.heroSubtitle,
+            wishText: appState.wishText,
+            letterBody: appState.letterBody,
+            presentationMode: appState.presentationMode,
+            customAudioName: appState.customAudioName || null,
+            customAudioKey: appState.customAudioKey || null,
+            memories: appState.memories.map((m) => ({
+              id: m.id,
+              type: m.type,
+              title: m.title,
+              caption: m.caption,
+              svgKind: m.svgKind || 'heart',
+              src: m.src || null,
+              blobKey: m.blobKey || null,
+              dataUrl: m.dataUrl || null
+            }))
+          }));
+        }
+
+        try {
+          const raw = SafeStorage.getItem(STATE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p.pairNames) appState.pairNames = String(p.pairNames);
+            if (p.heroTitle) appState.heroTitle = String(p.heroTitle);
+            if (p.heroSubtitle) appState.heroSubtitle = String(p.heroSubtitle);
+            if (p.wishText) appState.wishText = String(p.wishText);
+            if (p.letterBody) appState.letterBody = String(p.letterBody);
+            if (p.configSig === CURRENT_CONFIG_SIG) {
+              if (p.customAudioKey && p.customAudioName) {
+                appState.customAudioKey = String(p.customAudioKey);
+                appState.customAudioName = String(p.customAudioName);
+              }
+              if (typeof p.presentationMode === 'boolean') appState.presentationMode = p.presentationMode;
+              if (Array.isArray(p.memories) && p.memories.length) {
+                appState.memories = p.memories.map((m) => ({
+                  id: String(m.id),
+                  type: m.type === 'video' ? 'video' : 'photo',
+                  title: String(m.title || 'Kenangan'),
+                  caption: String(m.caption || ''),
+                  svgKind: m.svgKind || (m.type === 'video' ? 'film' : 'heart'),
+                  src: m.src ? String(m.src) : null,
+                  blobKey: m.blobKey || null,
+                  dataUrl: m.dataUrl || null,
+                  objectUrl: null,
+                  _loadFailed: false
+                }));
+              }
+            }
+          }
+        } catch (e) {}
+
+        function renderLetterBodySafe(text) {
+          const container = document.getElementById('letterBodyRendered');
+          if (!container) return;
+          container.innerHTML = '';
+          const normalized = String(text || '').replace(/\r\n/g, '\n');
+          const paragraphs = normalized.split(/\n{2,}/).filter((s) => s.trim().length > 0);
+          paragraphs.forEach((para, pIdx) => {
+            const isFirst = pIdx === 0;
+            const isLast = pIdx === paragraphs.length - 1 && paragraphs.length > 2;
+
+            if (isLast) {
+              const sDiv = document.createElement('div');
+              sDiv.className = 'letter-signoff-divider';
+              sDiv.setAttribute('aria-hidden', 'true');
+              const heartSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              heartSvg.setAttribute('width', '14');
+              heartSvg.setAttribute('height', '14');
+              heartSvg.setAttribute('viewBox', '0 0 24 24');
+              heartSvg.setAttribute('fill', '#C9A154');
+              const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              path.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
+              heartSvg.appendChild(path);
+              sDiv.appendChild(heartSvg);
+              container.appendChild(sDiv);
+            }
+
+            const p = document.createElement('p');
+            const lines = para.split('\n');
+            if (isFirst) {
+              p.className = 'letter-greeting';
+              lines.forEach((line, idx) => {
+                if (idx > 0) p.appendChild(document.createElement('br'));
+                p.appendChild(document.createTextNode(line));
+              });
+              container.appendChild(p);
+
+              const hDiv = document.createElement('div');
+              hDiv.className = 'letter-header-divider';
+              hDiv.setAttribute('aria-hidden', 'true');
+              hDiv.appendChild(document.createElement('span'));
+              container.appendChild(hDiv);
+            } else if (isLast) {
+              p.className = 'letter-signature';
+              lines.forEach((line, idx) => {
+                if (idx > 0) p.appendChild(document.createElement('br'));
+                if (idx === lines.length - 1 && lines.length > 1) {
+                  const sp = document.createElement('span');
+                  sp.className = 'sig-name';
+                  sp.textContent = line;
+                  p.appendChild(sp);
+                } else {
+                  p.appendChild(document.createTextNode(line));
+                }
+              });
+              container.appendChild(p);
+            } else {
+              lines.forEach((line, idx) => {
+                if (idx > 0) p.appendChild(document.createElement('br'));
+                p.appendChild(document.createTextNode(line));
+              });
+              container.appendChild(p);
+            }
+          });
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+          const t = document.getElementById('toast');
+          if (!t) return;
+          t.textContent = msg;
+          t.classList.add('show');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function setText(id, val) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        }
+
+        function syncDOM() {
+          setText('gateNames', appState.pairNames);
+          setText('heroTitleDisplay', appState.heroTitle);
+          setText('heroNamesDisplay', appState.pairNames);
+          setText('heroSubtitleDisplay', appState.heroSubtitle);
+          setText('wishTextDisplay', appState.wishText);
+          setText('footerText', `Dibuat dengan penuh sayang oleh ${appState.pairNames.replace('&', 'untuk')} • Happy 1st Anniversary`);
+          const trackName = getTrackNameFn();
+          setText('gateMusicName', trackName);
+          const musicLabelEl = document.getElementById('musicLabel');
+          if (musicLabelEl) {
+            musicLabelEl.textContent = trackName;
+            musicLabelEl.title = trackName;
+          }
+          const musicWidgetEl = document.getElementById('musicWidget');
+          if (musicWidgetEl) {
+            musicWidgetEl.setAttribute('aria-label', `Pemutar musik ${trackName}`);
+          }
+          if (letterSourceEl) letterSourceEl.value = appState.letterBody;
+          renderLetterBodySafe(appState.letterBody);
+          document.body.classList.toggle('presentation-mode', !!appState.presentationMode);
+          const presCb = document.getElementById('presModeCheckbox');
+          if (presCb) presCb.checked = !!appState.presentationMode;
+        }
+        syncDOM();
+
+        if ('IntersectionObserver' in window) {
+          const obs = new IntersectionObserver((entries) => {
+            entries.forEach((en) => { if (en.isIntersecting) en.target.classList.add('visible'); });
+          }, { threshold: 0.12 });
+          document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+        } else {
+          document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+        }
+
+        /* =================================================================
+           AUDIO ENGINE: FILE MP3 LANGSUNG (TANPA LAGU BAWAAN)
+           ================================================================= */
+        const MusicEngine = (function () {
+          let isPlaying = false;
+          let isMuted = false;
+          let volume = 0.75;
+          let pendingPlay = false;
+
+          const folderMusicUrl = (MEDIA_CONFIG.musik && MEDIA_CONFIG.musik.file)
+            ? String(MEDIA_CONFIG.musik.file).trim()
+            : '';
+          const folderMusicTitle = (MEDIA_CONFIG.musik && MEDIA_CONFIG.musik.judul)
+            ? String(MEDIA_CONFIG.musik.judul).trim()
+            : 'LeeHi-Only';
+          const folderFileName = folderMusicUrl.split('/').pop() || 'leehi-only.mp3';
+
+          // Otomatis cek ./media/<file> lalu cadangan ./<file> jika ditaruh sejajar index.html
+          const folderMusicCandidates = [];
+          if (folderMusicUrl) {
+            folderMusicCandidates.push(folderMusicUrl);
+            if (folderMusicUrl.includes('/') && folderFileName) {
+              const rootCandidate = './' + folderFileName;
+              if (!folderMusicCandidates.includes(rootCandidate)) {
+                folderMusicCandidates.push(rootCandidate);
+              }
+            }
+          }
+
+          let folderCandidateIdx = 0;
+          let folderMusicFailed = folderMusicCandidates.length === 0;
+          let audioSource = 'folder'; // 'folder' | 'custom'
+          let customAudioUrl = null;
+
+          const bgAudioEl = new Audio();
+          bgAudioEl.loop = true;
+          bgAudioEl.preload = 'auto';
+          bgAudioEl.playsInline = true;
+          bgAudioEl.volume = volume;
+
+          function getTrackName() {
+            if (audioSource === 'custom' && appState.customAudioName) return appState.customAudioName;
+            return folderMusicTitle;
+          }
+
+          bgAudioEl.addEventListener('play', () => {
+            isPlaying = true;
+            pendingPlay = false;
+            updateUI();
+          });
+          bgAudioEl.addEventListener('pause', () => {
+            isPlaying = false;
+            updateUI();
+          });
+          bgAudioEl.addEventListener('error', () => {
+            if (audioSource === 'folder') {
+              if (folderCandidateIdx + 1 < folderMusicCandidates.length) {
+                const shouldResume = pendingPlay;
+                folderCandidateIdx += 1;
+                bgAudioEl.src = encodeURI(folderMusicCandidates[folderCandidateIdx]);
+                try { bgAudioEl.load(); } catch (e) {}
+                if (shouldResume) {
+                  const p = bgAudioEl.play();
+                  if (p && typeof p.catch === 'function') p.catch(() => {});
+                }
+                return;
+              }
+              folderMusicFailed = true;
+              isPlaying = false;
+              const wasPending = pendingPlay;
+              pendingPlay = false;
+              updateUI();
+              if (wasPending) {
+                showToast(`File "${folderFileName}" tidak ditemukan di folder media/.`);
+              }
+              return;
+            }
+            if (audioSource === 'custom' && bgAudioEl.getAttribute('src')) {
+              isPlaying = false;
+              pendingPlay = false;
+              updateUI();
+              showToast('File audio gagal diputar. Coba format MP3, WAV, atau M4A.');
+            }
+          });
+
+          function activateFolderAudio() {
+            audioSource = 'folder';
+            folderCandidateIdx = 0;
+            if (!folderMusicCandidates.length) {
+              folderMusicFailed = true;
+              bgAudioEl.removeAttribute('src');
+              updateUI();
+              return;
+            }
+            folderMusicFailed = false;
+            bgAudioEl.src = encodeURI(folderMusicCandidates[0]);
+            bgAudioEl.loop = true;
+            bgAudioEl.muted = isMuted;
+            bgAudioEl.volume = volume;
+            updateUI();
+          }
+
+          function updateUI() {
+            const eq = document.getElementById('eqBars');
+            const pI = document.getElementById('playIcon');
+            const psI = document.getElementById('pauseIcon');
+            const vOn = document.getElementById('volOnIcon');
+            const vOff = document.getElementById('volOffIcon');
+            const mLbl = document.getElementById('musicLabel');
+            const mWidget = document.getElementById('musicWidget');
+            const gName = document.getElementById('gateMusicName');
+            const rBtn = document.getElementById('resetAudioBtn');
+            const dStatus = document.getElementById('drawerAudioStatus');
+            const dReset = document.getElementById('drawerResetAudioBtn');
+
+            const trackName = getTrackName();
+            const isCustom = audioSource === 'custom';
+
+            if (eq) eq.classList.toggle('playing', isPlaying);
+            if (pI) pI.style.display = isPlaying ? 'none' : 'block';
+            if (psI) psI.style.display = isPlaying ? 'block' : 'none';
+            if (vOn) vOn.style.display = isMuted ? 'none' : 'block';
+            if (vOff) vOff.style.display = isMuted ? 'block' : 'none';
+            if (mLbl) { mLbl.textContent = trackName; mLbl.title = trackName; }
+            if (mWidget) mWidget.setAttribute('aria-label', `Pemutar musik ${trackName}`);
+            if (gName) gName.textContent = trackName;
+            if (rBtn) rBtn.style.display = isCustom ? 'inline-flex' : 'none';
+            if (dStatus) {
+              if (audioSource === 'custom') dStatus.textContent = `${trackName} (dari perangkat)`;
+              else if (folderMusicFailed) dStatus.textContent = `${trackName} (file belum ditemukan)`;
+              else dStatus.textContent = `${trackName} (folder media)`;
+            }
+            if (dReset) dReset.style.display = isCustom ? 'inline-flex' : 'none';
+          }
+
+          const hydrationPromise = (async function hydrateAudio() {
+            if (appState.customAudioKey) {
+              const blob = await loadBlob(appState.customAudioKey);
+              if (blob) {
+                if (audioSource === 'custom') return;
+                customAudioUrl = registerUrl(URL.createObjectURL(blob));
+                audioSource = 'custom';
+                bgAudioEl.src = customAudioUrl;
+                bgAudioEl.loop = true;
+                bgAudioEl.muted = isMuted;
+                bgAudioEl.volume = volume;
+                updateUI();
+                return;
+              }
+              appState.customAudioKey = null;
+              appState.customAudioName = null;
+              persistState();
+            }
+            activateFolderAudio();
+          })();
+
+          async function start() {
+            try {
+              if (appState.customAudioKey && audioSource !== 'custom') {
+                await hydrationPromise;
+              }
+              if (audioSource === 'folder' && folderMusicCandidates.length && (folderMusicFailed || !bgAudioEl.getAttribute('src'))) {
+                activateFolderAudio();
+              }
+              if (!bgAudioEl.getAttribute('src')) {
+                showToast(`File "${folderFileName}" tidak ditemukan di folder media/.`);
+                return;
+              }
+              if (isPlaying) return;
+              bgAudioEl.muted = isMuted;
+              bgAudioEl.volume = volume;
+              pendingPlay = true;
+              const p = bgAudioEl.play();
+              updateUI();
+              if (p && typeof p.catch === 'function') {
+                p.catch((err) => {
+                  if (err && err.name === 'AbortError') return;
+                  if (err && err.name === 'NotAllowedError') {
+                    pendingPlay = false;
+                    isPlaying = false;
+                    updateUI();
+                    showToast('Klik tombol Play untuk memutar lagu.');
+                  }
+                });
+              }
+            } catch (e) {}
+          }
+
+          function pause() {
+            pendingPlay = false;
+            isPlaying = false;
+            try { bgAudioEl.pause(); } catch (e) {}
+            updateUI();
+          }
+
+          function toggle() { if (isPlaying) pause(); else start(); }
+
+          function setMute(flag) {
+            isMuted = !!flag;
+            bgAudioEl.muted = isMuted;
+            updateUI();
+          }
+
+          function setVolume(v) {
+            volume = Math.max(0, Math.min(1, v / 100));
+            bgAudioEl.volume = volume;
+          }
+
+          async function loadCustomAudio(file) {
+            if (!file) return;
+            const extOk = /\.(mp3|wav|m4a|ogg|aac|flac|opus|webm)$/i.test(file.name || '');
+            const typeOk = file.type && file.type.startsWith('audio/');
+            if (!typeOk && !extOk) {
+              showToast('Pilih file audio (MP3, WAV, M4A, OGG, FLAC).');
+              return;
+            }
+
+            pendingPlay = false;
+            if (customAudioUrl) {
+              try { bgAudioEl.pause(); } catch (e) {}
+              revokeUrl(customAudioUrl);
+              customAudioUrl = null;
+            }
+
+            const cleanName = String(file.name || '')
+              .replace(/\.[^/.]+$/, '')
+              .replace(/[_]+/g, ' ')
+              .trim() || 'Lagu Pilihan';
+
+            customAudioUrl = registerUrl(URL.createObjectURL(file));
+            audioSource = 'custom';
+            appState.customAudioName = cleanName;
+            appState.customAudioKey = CUSTOM_AUDIO_BLOB_KEY;
+
+            bgAudioEl.src = customAudioUrl;
+            bgAudioEl.loop = true;
+            bgAudioEl.muted = isMuted;
+            bgAudioEl.volume = volume;
+
+            try {
+              const p = bgAudioEl.play();
+              isPlaying = true;
+              updateUI();
+              if (p && typeof p.catch === 'function') {
+                p.catch((err) => {
+                  if (err && err.name === 'AbortError') return;
+                  isPlaying = false;
+                  updateUI();
+                  showToast('Audio dimuat. Klik tombol Play untuk memutar.');
+                });
+              }
+            } catch (e) {
+              isPlaying = false;
+              updateUI();
+            }
+
+            persistState();
+            await saveBlob(CUSTOM_AUDIO_BLOB_KEY, file);
+            showToast(`Memutar: ${cleanName}`);
+          }
+
+          async function clearCustomAudio(resumeDefault) {
+            const wasPlaying = isPlaying;
+            pendingPlay = false;
+            isPlaying = false;
+            try { bgAudioEl.pause(); } catch (e) {}
+            bgAudioEl.removeAttribute('src');
+            try { bgAudioEl.load(); } catch (e) {}
+            if (customAudioUrl) {
+              revokeUrl(customAudioUrl);
+              customAudioUrl = null;
+            }
+            appState.customAudioName = null;
+            appState.customAudioKey = null;
+            persistState();
+            await deleteBlob(CUSTOM_AUDIO_BLOB_KEY);
+
+            activateFolderAudio();
+            if (resumeDefault && wasPlaying) start();
+          }
+
+          // Efek suara tiup lilin singkat (bukan lagu latar)
+          let sfxCtx = null;
+          function playBlowAndChime() {
+            try {
+              if (isMuted) return;
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return;
+              if (!sfxCtx) sfxCtx = new AC();
+              if (sfxCtx.state === 'suspended') sfxCtx.resume().catch(() => {});
+
+              const now = sfxCtx.currentTime;
+              const sfxGain = sfxCtx.createGain();
+              sfxGain.gain.setValueAtTime(Math.max(0.05, volume * 0.45), now);
+              sfxGain.connect(sfxCtx.destination);
+
+              const len = Math.floor(sfxCtx.sampleRate * 0.36);
+              const buf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+              const d = buf.getChannelData(0);
+              for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+              const src = sfxCtx.createBufferSource(); src.buffer = buf;
+              const flt = sfxCtx.createBiquadFilter(); flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(900, now);
+              flt.frequency.exponentialRampToValueAtTime(220, now + 0.36);
+              const g = sfxCtx.createGain();
+              g.gain.setValueAtTime(0.22, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+              src.connect(flt); flt.connect(g); g.connect(sfxGain);
+              src.start(now);
+
+              [293.66, 369.99, 440.00, 554.37, 587.33].forEach((f, i) => {
+                const t = now + 0.1 + i * 0.08;
+                const o = sfxCtx.createOscillator();
+                const cg = sfxCtx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(f, t);
+                cg.gain.setValueAtTime(0.0001, t);
+                cg.gain.linearRampToValueAtTime(0.11, t + 0.03);
+                cg.gain.exponentialRampToValueAtTime(0.0008, t + 1.1);
+                o.connect(cg); cg.connect(sfxGain);
+                o.start(t); o.stop(t + 1.2);
+              });
+            } catch (e) {}
+          }
+
+          updateUI();
+
+          return {
+            start,
+            pause,
+            toggle,
+            setMute,
+            setVolume,
+            isMuted: () => isMuted,
+            getTrackName,
+            loadCustomAudio,
+            clearCustomAudio,
+            playBlowAndChime
+          };
+        })();
+
+        getTrackNameFn = MusicEngine.getTrackName;
+
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const uploadAudioBtn = document.getElementById('uploadAudioBtn');
+        const resetAudioBtn = document.getElementById('resetAudioBtn');
+        const audioUploadInput = document.getElementById('audioUploadInput');
+        const drawerUploadAudioBtn = document.getElementById('drawerUploadAudioBtn');
+        const drawerResetAudioBtn = document.getElementById('drawerResetAudioBtn');
+
+        if (playPauseBtn) playPauseBtn.addEventListener('click', () => MusicEngine.toggle());
+        if (muteBtn) muteBtn.addEventListener('click', () => MusicEngine.setMute(!MusicEngine.isMuted()));
+        if (volumeSlider) volumeSlider.addEventListener('input', (e) => MusicEngine.setVolume(parseInt(e.target.value, 10) || 0));
+        if (uploadAudioBtn && audioUploadInput) {
+          uploadAudioBtn.addEventListener('click', () => audioUploadInput.click());
+        }
+        if (drawerUploadAudioBtn && audioUploadInput) {
+          drawerUploadAudioBtn.addEventListener('click', () => audioUploadInput.click());
+        }
+        if (audioUploadInput) {
+          audioUploadInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) MusicEngine.loadCustomAudio(file);
+            e.target.value = '';
+          });
+        }
+        if (resetAudioBtn) {
+          resetAudioBtn.addEventListener('click', async () => {
+            await MusicEngine.clearCustomAudio(true);
+            showToast(`Kembali ke ${MusicEngine.getTrackName()}.`);
+          });
+        }
+        if (drawerResetAudioBtn) {
+          drawerResetAudioBtn.addEventListener('click', async () => {
+            await MusicEngine.clearCustomAudio(true);
+            showToast(`Kembali ke ${MusicEngine.getTrackName()}.`);
+          });
+        }
+
+        /* WELCOME GATE */
+        const welcomeGate = document.getElementById('welcomeGate');
+        function dismissGate(playAudio) {
+          if (welcomeGate) {
+            welcomeGate.classList.add('hidden');
+            setTimeout(() => { welcomeGate.style.display = 'none'; }, 480);
+          }
+          if (playAudio) MusicEngine.start();
+        }
+        const openGiftBtn = document.getElementById('openGiftBtn');
+        const enterSilentBtn = document.getElementById('enterSilentBtn');
+        if (openGiftBtn) openGiftBtn.addEventListener('click', () => dismissGate(true));
+        if (enterSilentBtn) enterSilentBtn.addEventListener('click', () => dismissGate(false));
+
+        /* PARTIKEL LATAR & KONFETI */
+        const ambientCanvas = document.getElementById('ambientCanvas');
+        if (ambientCanvas && ambientCanvas.getContext) {
+          const aCtx = ambientCanvas.getContext('2d');
+          const resizeAmbient = () => {
+            ambientCanvas.width = window.innerWidth;
+            ambientCanvas.height = window.innerHeight;
+          };
+          resizeAmbient();
+          window.addEventListener('resize', resizeAmbient);
+          const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const floaters = Array.from({ length: 20 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            s: 4 + Math.random() * 5,
+            vy: 0.22 + Math.random() * 0.35,
+            vx: (Math.random() - 0.5) * 0.24,
+            a: 0.18 + Math.random() * 0.22,
+            c: ['#50B5AF', '#BEE6E3', '#FFFCF5', '#E2BE74'][Math.floor(Math.random() * 4)]
+          }));
+          if (!reduceMotion) {
+            (function loopAmbient() {
+              aCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+              floaters.forEach((f) => {
+                f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.01) * 0.15;
+                if (f.y > ambientCanvas.height + 16) { f.y = -16; f.x = Math.random() * ambientCanvas.width; }
+                aCtx.save(); aCtx.globalAlpha = f.a; aCtx.fillStyle = f.c;
+                aCtx.beginPath(); aCtx.arc(f.x, f.y, f.s * 0.65, 0, Math.PI * 2); aCtx.fill();
+                aCtx.restore();
+              });
+              requestAnimationFrame(loopAmbient);
+            })();
+          }
+        }
+
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        let confetti = [];
+        let confettiOn = false;
+        function launchConfetti() {
+          if (!confettiCanvas || !confettiCanvas.getContext) return;
+          const cCtx = confettiCanvas.getContext('2d');
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+          const cols = ['#50B5AF', '#E2BE74', '#FFFCF5', '#BEE6E3', '#2D8984'];
+          for (let i = 0; i < 96; i++) {
+            confetti.push({
+              x: window.innerWidth * 0.5 + (Math.random() - 0.5) * 160,
+              y: window.innerHeight * 0.44,
+              vx: (Math.random() - 0.5) * 11,
+              vy: -Math.random() * 13 - 4,
+              s: 5 + Math.random() * 5,
+              r: Math.random() * 360,
+              vr: (Math.random() - 0.5) * 12,
+              c: cols[Math.floor(Math.random() * cols.length)],
+              l: 1
+            });
+          }
+          if (confettiOn) return;
+          confettiOn = true;
+          (function loopC() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confetti.forEach((p) => {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.34; p.r += p.vr; p.l -= 0.009;
+              cCtx.save(); cCtx.globalAlpha = Math.max(0, p.l);
+              cCtx.translate(p.x, p.y); cCtx.rotate((p.r * Math.PI) / 180);
+              cCtx.fillStyle = p.c; cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+              cCtx.restore();
+            });
+            confetti = confetti.filter((p) => p.l > 0 && p.y < confettiCanvas.height + 24);
+            if (confetti.length) requestAnimationFrame(loopC);
+            else { confettiOn = false; cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+          })();
+        }
+
+        /* KUE HATI & LILIN */
+        const cakeStage = document.getElementById('cakeStage');
+        const smokeLayer = document.getElementById('smokeLayer');
+        const wishCard = document.getElementById('wishCard');
+        const cakeCaption = document.getElementById('cakeCaption');
+        const blowBtnWrap = document.getElementById('blowBtnWrap');
+
+        function blowCandle() {
+          if (!cakeStage || cakeStage.classList.contains('extinguished')) return;
+          cakeStage.classList.add('extinguished');
+          MusicEngine.playBlowAndChime();
+          if (smokeLayer) {
+            smokeLayer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+              const w = document.createElement('div');
+              w.className = 'smoke-wisp';
+              w.style.setProperty('--sx', `${(Math.random() - 0.5) * 30}px`);
+              w.style.setProperty('--sx2', `${(Math.random() - 0.5) * 44}px`);
+              w.style.animationDelay = `${i * 0.22}s`;
+              smokeLayer.appendChild(w);
+            }
+          }
+          launchConfetti();
+          if (cakeCaption) cakeCaption.style.display = 'none';
+          if (blowBtnWrap) blowBtnWrap.style.display = 'none';
+          if (wishCard) wishCard.classList.add('show');
+        }
+        function relightCandle() {
+          if (cakeStage) cakeStage.classList.remove('extinguished');
+          if (smokeLayer) smokeLayer.innerHTML = '';
+          if (wishCard) wishCard.classList.remove('show');
+          if (cakeCaption) cakeCaption.style.display = 'block';
+          if (blowBtnWrap) blowBtnWrap.style.display = 'block';
+        }
+        const candleTapBtn = document.getElementById('candleTapBtn');
+        const blowBtn = document.getElementById('blowBtn');
+        const relightBtn = document.getElementById('relightBtn');
+        if (candleTapBtn) candleTapBtn.addEventListener('click', blowCandle);
+        if (blowBtn) blowBtn.addEventListener('click', blowCandle);
+        if (relightBtn) relightBtn.addEventListener('click', relightCandle);
+
+        /* AMPLOP 3D KLASIK & POP-UP SURAT */
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const letterModal = document.getElementById('letterModal');
+        let envTimer = null;
+
+        function openEnvelope() {
+          if (envelopeWrapper) envelopeWrapper.classList.add('opened');
+          if (envTimer) clearTimeout(envTimer);
+          envTimer = setTimeout(() => {
+            if (letterModal) letterModal.classList.add('open');
+          }, 420);
+        }
+        function closeLetter() {
+          if (envTimer) clearTimeout(envTimer);
+          if (letterModal) letterModal.classList.remove('open');
+          if (envelopeWrapper) envelopeWrapper.classList.remove('opened');
+        }
+        if (envelopeWrapper) {
+          envelopeWrapper.addEventListener('click', openEnvelope);
+          envelopeWrapper.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
+          });
+        }
+        const waxSealBtn = document.getElementById('waxSealBtn');
+        const openLetterBtn = document.getElementById('openLetterBtn');
+        const closeLetterBtn = document.getElementById('closeLetterBtn');
+        const closeLetterBottomBtn = document.getElementById('closeLetterBottomBtn');
+        if (waxSealBtn) waxSealBtn.addEventListener('click', (e) => { e.stopPropagation(); openEnvelope(); });
+        if (openLetterBtn) openLetterBtn.addEventListener('click', openEnvelope);
+        if (closeLetterBtn) closeLetterBtn.addEventListener('click', closeLetter);
+        if (closeLetterBottomBtn) closeLetterBottomBtn.addEventListener('click', closeLetter);
+        if (letterModal) letterModal.addEventListener('click', (e) => { if (e.target === letterModal) closeLetter(); });
+
+        /* GALERI KENANGAN (FOTO & VIDEO DARI FOLDER ./media/) */
+        const memoriesGrid = document.getElementById('memoriesGrid');
+        const lightboxModal = document.getElementById('lightboxModal');
+        const metaModal = document.getElementById('metaModal');
+
+        function buildSVG(kind, title) {
+          const shapes = {
+            culinary: '<rect x="116" y="72" width="44" height="32" rx="8" fill="#50B5AF"/><path d="M160 79h7a8 8 0 010 16h-7" fill="none" stroke="#50B5AF" stroke-width="5"/>',
+            coffee: '<rect x="118" y="74" width="40" height="30" rx="6" fill="#2D8984"/><path d="M128 66q4-6 0-12M140 66q4-6 0-12" fill="none" stroke="#E2BE74" stroke-width="3" stroke-linecap="round"/>',
+            night: '<path d="M98 106h84" stroke="#50B5AF" stroke-width="4" stroke-linecap="round"/><circle cx="152" cy="68" r="13" fill="#E2BE74"/><circle cx="122" cy="66" r="3" fill="#2D8984"/>',
+            stars: '<circle cx="118" cy="72" r="5" fill="#E2BE74"/><circle cx="144" cy="62" r="6" fill="#50B5AF"/><circle cx="164" cy="80" r="4" fill="#2D8984"/>',
+            heart: '<path d="M140 100c-13-10-22-17-22-25a11 11 0 0119-7l3 3 3-3a11 11 0 0119 7c0 8-9 15-22 25z" fill="#50B5AF"/>',
+            film: '<rect x="104" y="64" width="72" height="50" rx="8" fill="#17403E"/><polygon points="134,78 134,100 152,89" fill="#BEE6E3"/>'
+          };
+          return `<div style="width:100%;height:100%;background:linear-gradient(135deg,#EBF8F7,#FFFCF5);display:flex;align-items:center;justify-content:center;">` +
+            `<svg viewBox="0 0 280 190" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">` +
+            `<circle cx="140" cy="86" r="42" fill="rgba(255,255,255,0.75)"/>${shapes[kind] || shapes.heart}` +
+            `<text x="140" y="148" text-anchor="middle" fill="#17403E" font-family="sans-serif" font-size="13" font-weight="600">${escapeHtml(title)}</text></svg></div>`;
+        }
+
+        function createSvgFallbackNode(kind, title) {
+          const tpl = document.createElement('template');
+          tpl.innerHTML = buildSVG(kind, title);
+          return tpl.content.firstChild;
+        }
+
+        function compressImage(file) {
+          return new Promise((resolve) => {
+            try {
+              const img = new Image();
+              const u = URL.createObjectURL(file);
+              img.onload = () => {
+                const max = 960;
+                let w = img.width, h = img.height;
+                if (w > max || h > max) {
+                  if (w >= h) { h = Math.round((h * max) / w); w = max; }
+                  else { w = Math.round((w * max) / h); h = max; }
+                }
+                const c = document.createElement('canvas'); c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                URL.revokeObjectURL(u);
+                resolve(c.toDataURL('image/jpeg', 0.8));
+              };
+              img.onerror = () => { URL.revokeObjectURL(u); resolve(null); };
+              img.src = u;
+            } catch (e) { resolve(null); }
+          });
+        }
+
+        function renderMemories() {
+          setText('countAll', String(appState.memories.length));
+          setText('countPhoto', String(appState.memories.filter((m) => m.type === 'photo').length));
+          setText('countVideo', String(appState.memories.filter((m) => m.type === 'video').length));
+          if (!memoriesGrid) return;
+          memoriesGrid.innerHTML = '';
+
+          const list = appState.memories.filter((m) => activeFilter === 'all' ? true : m.type === activeFilter);
+          list.forEach((m) => {
+            const card = document.createElement('article');
+            card.className = 'memory-card';
+            const media = document.createElement('div');
+            media.className = 'memory-media';
+
+            const photoSrc = m.dataUrl || m.objectUrl || m.src;
+            const rawVidSrc = m.objectUrl || m.src;
+
+            if (m.type === 'photo' && photoSrc && !m._loadFailed) {
+              const img = document.createElement('img');
+              img.src = photoSrc;
+              img.alt = m.title;
+              img.loading = 'lazy';
+              img.addEventListener('error', () => {
+                m._loadFailed = true;
+                img.replaceWith(createSvgFallbackNode(m.svgKind, m.title));
+              });
+              media.appendChild(img);
+            } else if (m.type === 'video' && rawVidSrc && !m._loadFailed) {
+              const vid = document.createElement('video');
+              vid.src = m.objectUrl ? m.objectUrl : (rawVidSrc.includes('#') ? rawVidSrc : `${rawVidSrc}#t=0.1`);
+              vid.muted = true;
+              vid.playsInline = true;
+              vid.preload = 'metadata';
+              vid.addEventListener('error', () => {
+                m._loadFailed = true;
+                vid.replaceWith(createSvgFallbackNode(m.svgKind, m.title));
+              });
+              media.appendChild(vid);
+            } else {
+              media.innerHTML = buildSVG(m.svgKind, m.title);
+            }
+
+            const badge = document.createElement('span');
+            badge.className = 'media-badge';
+            badge.textContent = m.type === 'video' ? 'Video' : 'Foto';
+            media.appendChild(badge);
+
+            if (m.type === 'video') {
+              const ov = document.createElement('div'); ov.className = 'video-play-overlay';
+              ov.innerHTML = '<div class="play-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="#2D8984"><path d="M8 5v14l11-7z"/></svg></div>';
+              media.appendChild(ov);
+            }
+
+            card.appendChild(media);
+            const h3 = document.createElement('h3'); h3.className = 'memory-title'; h3.textContent = m.title; card.appendChild(h3);
+            const cap = document.createElement('p'); cap.className = 'memory-caption'; cap.textContent = m.caption; card.appendChild(cap);
+
+            const tools = document.createElement('div'); tools.className = 'card-tools edit-only';
+            const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'card-tool-btn'; eb.textContent = 'Edit';
+            eb.addEventListener('click', (e) => { e.stopPropagation(); openMetaModal(m.id); });
+            const db = document.createElement('button'); db.type = 'button'; db.className = 'card-tool-btn danger'; db.textContent = 'Hapus';
+            db.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              if (m.objectUrl) revokeUrl(m.objectUrl);
+              if (m.blobKey) await deleteBlob(m.blobKey);
+              appState.memories = appState.memories.filter((x) => x.id !== m.id);
+              persistState(); renderMemories(); showToast('Kenangan dihapus.');
+            });
+            tools.appendChild(eb); tools.appendChild(db); card.appendChild(tools);
+
+            card.addEventListener('click', () => {
+              const hasPlayableVideo = !!((m.objectUrl || m.src) && !m._loadFailed);
+              if (m.type === 'video' && !hasPlayableVideo && !appState.presentationMode) {
+                currentLightboxId = m.id;
+                const inp = document.getElementById('lightboxReplaceInput');
+                if (inp) inp.click();
+                return;
+              }
+              openLightbox(m.id);
+            });
+            memoriesGrid.appendChild(card);
+          });
+        }
+
+        (async function hydrateBlobs() {
+          for (const m of appState.memories) {
+            if (m.type === 'video' && m.blobKey) {
+              const b = await loadBlob(m.blobKey);
+              if (b) {
+                m.objectUrl = registerUrl(URL.createObjectURL(b));
+                m._loadFailed = false;
+              }
+            }
+          }
+          renderMemories();
+        })();
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter || 'all';
+            renderMemories();
+          });
+        });
+
+        async function handleUpload(files) {
+          if (!files || !files.length) return;
+          for (const file of files) {
+            const isVid = file.type.startsWith('video/');
+            const isImg = file.type.startsWith('image/');
+            if (!isVid && !isImg) continue;
+            const id = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            const title = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || (isVid ? 'Video Kenangan' : 'Foto Kenangan');
+            if (isVid) {
+              const bk = 'vid_' + id;
+              await saveBlob(bk, file);
+              appState.memories.unshift({ id, type: 'video', title, caption: 'Video kenangan kita.', svgKind: 'film', src: null, blobKey: bk, dataUrl: null, objectUrl: registerUrl(URL.createObjectURL(file)), _loadFailed: false });
+            } else {
+              const comp = await compressImage(file);
+              appState.memories.unshift({ id, type: 'photo', title, caption: 'Momen manis kita.', svgKind: 'heart', src: null, blobKey: null, dataUrl: comp, objectUrl: comp ? null : registerUrl(URL.createObjectURL(file)), _loadFailed: false });
+            }
+          }
+          persistState(); renderMemories(); showToast('Kenangan ditambahkan.');
+        }
+
+        const dropzone = document.getElementById('dropzone');
+        const dropzoneInput = document.getElementById('dropzoneInput');
+        if (dropzone && dropzoneInput) {
+          dropzone.addEventListener('click', () => dropzoneInput.click());
+          dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+          dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+          dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); handleUpload(e.dataTransfer.files); });
+          dropzoneInput.addEventListener('change', (e) => { handleUpload(e.target.files); e.target.value = ''; });
+        }
+
+        function openLightbox(id) {
+          const m = appState.memories.find((x) => x.id === id);
+          if (!m || !lightboxModal) return;
+          currentLightboxId = m.id;
+          const wrap = document.getElementById('lightboxMediaWrap');
+          if (wrap) {
+            wrap.innerHTML = '';
+            const photoSrc = m.dataUrl || m.objectUrl || m.src;
+            const rawVidSrc = m.objectUrl || m.src;
+            if (m.type === 'photo' && photoSrc && !m._loadFailed) {
+              const img = document.createElement('img');
+              img.src = photoSrc;
+              img.alt = m.title;
+              img.style.cssText = 'width:100%;max-height:440px;object-fit:contain;display:block;';
+              img.addEventListener('error', () => {
+                m._loadFailed = true;
+                wrap.innerHTML = buildSVG(m.svgKind, m.title);
+              });
+              wrap.appendChild(img);
+            } else if (m.type === 'video' && rawVidSrc && !m._loadFailed) {
+              const vid = document.createElement('video');
+              vid.src = rawVidSrc;
+              vid.controls = true;
+              vid.playsInline = true;
+              vid.preload = 'metadata';
+              vid.style.cssText = 'width:100%;max-height:440px;display:block;';
+              vid.addEventListener('error', () => {
+                m._loadFailed = true;
+                wrap.innerHTML = buildSVG(m.svgKind, m.title);
+                showToast('File video belum ditemukan di folder media.');
+              });
+              wrap.appendChild(vid);
+            } else {
+              wrap.innerHTML = buildSVG(m.svgKind, m.title);
+            }
+          }
+          setText('lightboxTag', m.type === 'video' ? 'Video' : 'Foto');
+          setText('lightboxTitle', m.title);
+          setText('lightboxCaption', m.caption);
+          lightboxModal.classList.add('open');
+        }
+        function closeLightbox() {
+          if (lightboxModal) lightboxModal.classList.remove('open');
+          const v = document.querySelector('#lightboxMediaWrap video');
+          if (v) { try { v.pause(); } catch (e) {} }
+          const wrap = document.getElementById('lightboxMediaWrap');
+          if (wrap) wrap.innerHTML = '';
+        }
+        function stepLightbox(dir) {
+          const pool = appState.memories.filter((m) => activeFilter === 'all' ? true : m.type === activeFilter);
+          if (!pool.length) return;
+          const idx = pool.findIndex((m) => m.id === currentLightboxId);
+          openLightbox(pool[(idx + dir + pool.length) % pool.length].id);
+        }
+
+        const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+        const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+        const lightboxNextBtn = document.getElementById('lightboxNextBtn');
+        const lightboxReplaceBtn = document.getElementById('lightboxReplaceBtn');
+        const lightboxReplaceInput = document.getElementById('lightboxReplaceInput');
+        const lightboxEditMetaBtn = document.getElementById('lightboxEditMetaBtn');
+
+        if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', closeLightbox);
+        if (lightboxModal) lightboxModal.addEventListener('click', (e) => { if (e.target === lightboxModal) closeLightbox(); });
+        if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => stepLightbox(-1));
+        if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => stepLightbox(1));
+        if (lightboxReplaceBtn && lightboxReplaceInput) {
+          lightboxReplaceBtn.addEventListener('click', () => lightboxReplaceInput.click());
+        }
+        if (lightboxReplaceInput) {
+          lightboxReplaceInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !currentLightboxId) return;
+            const m = appState.memories.find((x) => x.id === currentLightboxId);
+            if (!m) return;
+            if (m.objectUrl) revokeUrl(m.objectUrl);
+            if (file.type.startsWith('video/')) {
+              m.type = 'video'; m.blobKey = 'vid_' + m.id; m.dataUrl = null; m.src = null; m._loadFailed = false;
+              await saveBlob(m.blobKey, file);
+              m.objectUrl = registerUrl(URL.createObjectURL(file));
+            } else {
+              m.type = 'photo'; m.blobKey = null; m.src = null; m._loadFailed = false;
+              m.dataUrl = await compressImage(file);
+              m.objectUrl = m.dataUrl ? null : registerUrl(URL.createObjectURL(file));
+            }
+            persistState(); renderMemories(); openLightbox(m.id); e.target.value = '';
+          });
+        }
+        if (lightboxEditMetaBtn) lightboxEditMetaBtn.addEventListener('click', () => { if (currentLightboxId) openMetaModal(currentLightboxId); });
+
+        function openMetaModal(id) {
+          const m = appState.memories.find((x) => x.id === id);
+          if (!m || !metaModal) return;
+          editingMetaId = m.id;
+          const ti = document.getElementById('metaTitleInput');
+          const ci = document.getElementById('metaCaptionInput');
+          if (ti) ti.value = m.title;
+          if (ci) ci.value = m.caption;
+          metaModal.classList.add('open');
+        }
+        function closeMetaModal() {
+          if (metaModal) metaModal.classList.remove('open');
+          editingMetaId = null;
+        }
+        const closeMetaModalBtn = document.getElementById('closeMetaModalBtn');
+        const cancelMetaBtn = document.getElementById('cancelMetaBtn');
+        const saveMetaBtn = document.getElementById('saveMetaBtn');
+        if (closeMetaModalBtn) closeMetaModalBtn.addEventListener('click', closeMetaModal);
+        if (cancelMetaBtn) cancelMetaBtn.addEventListener('click', closeMetaModal);
+        if (metaModal) metaModal.addEventListener('click', (e) => { if (e.target === metaModal) closeMetaModal(); });
+        if (saveMetaBtn) {
+          saveMetaBtn.addEventListener('click', () => {
+            const m = appState.memories.find((x) => x.id === editingMetaId);
+            if (!m) return;
+            const ti = document.getElementById('metaTitleInput');
+            const ci = document.getElementById('metaCaptionInput');
+            m.title = (ti ? ti.value.trim() : '') || 'Kenangan';
+            m.caption = ci ? ci.value.trim() : '';
+            persistState(); renderMemories();
+            if (lightboxModal && lightboxModal.classList.contains('open') && currentLightboxId === m.id) {
+              setText('lightboxTitle', m.title);
+              setText('lightboxCaption', m.caption);
+            }
+            closeMetaModal(); showToast('Caption disimpan.');
+          });
+        }
+
+        /* PANEL EDIT & MODE PRESENTASI */
+        const editDrawer = document.getElementById('editDrawer');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+        function openDrawer() {
+          const pn = document.getElementById('editPairNamesInput');
+          const ht = document.getElementById('editHeroTitleInput');
+          const hs = document.getElementById('editHeroSubtitleInput');
+          const wt = document.getElementById('editWishTextInput');
+          const lb = document.getElementById('editLetterBodyInput');
+          const pm = document.getElementById('presModeCheckbox');
+          if (pn) pn.value = appState.pairNames;
+          if (ht) ht.value = appState.heroTitle;
+          if (hs) hs.value = appState.heroSubtitle;
+          if (wt) wt.value = appState.wishText;
+          if (lb) lb.value = appState.letterBody;
+          if (pm) pm.checked = !!appState.presentationMode;
+          if (editDrawer) editDrawer.classList.add('open');
+          if (drawerBackdrop) drawerBackdrop.classList.add('open');
+        }
+        function closeDrawer() {
+          if (editDrawer) editDrawer.classList.remove('open');
+          if (drawerBackdrop) drawerBackdrop.classList.remove('open');
+        }
+        const fabEditBtn = document.getElementById('fabEditBtn');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+        const saveDrawerBtn = document.getElementById('saveDrawerBtn');
+        const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+        if (fabEditBtn) fabEditBtn.addEventListener('click', openDrawer);
+        if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+        if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+        if (saveDrawerBtn) {
+          saveDrawerBtn.addEventListener('click', () => {
+            const pn = document.getElementById('editPairNamesInput');
+            const ht = document.getElementById('editHeroTitleInput');
+            const hs = document.getElementById('editHeroSubtitleInput');
+            const wt = document.getElementById('editWishTextInput');
+            const lb = document.getElementById('editLetterBodyInput');
+            const pm = document.getElementById('presModeCheckbox');
+            appState.pairNames = (pn ? pn.value.trim() : '') || 'Surya & Jasmine';
+            appState.heroTitle = (ht ? ht.value.trim() : '') || 'Selamat 1 Tahun Bersama';
+            appState.heroSubtitle = hs ? hs.value.trim() : '';
+            appState.wishText = wt ? wt.value.trim() : '';
+            appState.letterBody = lb ? lb.value : appState.letterBody;
+            appState.presentationMode = pm ? pm.checked : false;
+            persistState(); syncDOM(); closeDrawer(); showToast('Perubahan disimpan.');
+          });
+        }
+        if (resetDefaultBtn) {
+          resetDefaultBtn.addEventListener('click', async () => {
+            await MusicEngine.clearCustomAudio(false);
+            activeObjectUrls.slice().forEach((u) => revokeUrl(u));
+            await clearAllBlobs();
+            SafeStorage.removeItem(STATE_KEY);
+            Object.assign(appState, createDefaultState());
+            syncDOM(); renderMemories(); closeDrawer(); showToast('Dikembalikan ke default.');
+          });
+        }
+
+        /* KEYBOARD SHORTCUTS */
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { closeLetter(); closeLightbox(); closeMetaModal(); closeDrawer(); }
+          else if (lightboxModal && lightboxModal.classList.contains('open') && e.key === 'ArrowLeft') stepLightbox(-1);
+          else if (lightboxModal && lightboxModal.classList.contains('open') && e.key === 'ArrowRight') stepLightbox(1);
+          else if (e.shiftKey && e.key.toLowerCase() === 'e') {
+            appState.presentationMode = !appState.presentationMode;
+            persistState(); syncDOM();
+            showToast(appState.presentationMode ? 'Mode Presentasi aktif.' : 'Mode Edit aktif.');
+          }
+        });
+
+        window.addEventListener('beforeunload', () => {
+          activeObjectUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
